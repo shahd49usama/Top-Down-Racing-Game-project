@@ -1,6 +1,6 @@
 # Class Diagram – Top-Down Racing Game
 
-The following diagram represents the agreed class structure and relationships (15 classes + 1 interface across the `app`, `model`, and `view` packages).
+The following diagram represents the agreed class structure and relationships (17 classes + 1 interface across the `app`, `model`, and `view` packages).
 
 ```mermaid
 classDiagram
@@ -192,13 +192,27 @@ classDiagram
         -GameManager gameManager
         -AnimationTimer gameLoop
         -Set~KeyCode~ activeKeys
-        -Label hudLabel
-        -VBox winnerOverlay
+        -HUD hud
+        -WinnerScreen winnerScreen
         +RaceScene(MainApp app, GameManager gameManager)
         +getScene() Scene
         -handleInput(double dt) void
         -render() void
         -showWinnerOverlay() void
+    }
+
+    class HUD {
+        +HUD()
+        +getNode() Node
+        +update(GameManager gameManager) void
+    }
+
+    class WinnerScreen {
+        -Runnable onRestart
+        -Runnable onBackToMenu
+        +WinnerScreen(Runnable onRestart, Runnable onBackToMenu)
+        +getNode() Node
+        +showWinner(Player winner) void
     }
 
     %% ==================== RELATIONSHIPS ====================
@@ -221,16 +235,22 @@ classDiagram
     MainApp --> RaceScene : launches
     MenuScene --> MainApp : navigates
     RaceScene --> MainApp : navigates
-    RaceScene --> GameManager : displays & updates
+    RaceScene --> GameManager : displays and updates
+    RaceScene *-- HUD : integrates
+    RaceScene *-- WinnerScreen : integrates
+    HUD --> GameManager : reads race information
+    WinnerScreen --> Player : displays winner
 ```
 
 ## Responsibility Notes
 
 1. **GameManager:** Coordinates the overall race state, manages the pre-race countdown and elapsed race timer, validates checkpoint and lap progression, checks track-object collisions, and determines the winner.
 2. **Track:** Owns both the ordered `Checkpoint` list and the `TrackObject` list, and provides track boundary checks. Other classes access track objects through `Track`.
-3. **RaceScene:** Runs the JavaFX `AnimationTimer` game loop, processes both players' keyboard inputs (`WASD` and `Arrow` keys), renders the track, vehicles, countdown/GO indicator, live HUD, and post-race winner overlay, and delegates state updates to `GameManager`. It does not own countdown, timer, or lap-counting logic.
+3. **RaceScene:** Runs the JavaFX `AnimationTimer` game loop, processes both players' keyboard inputs (`WASD` and `Arrow` keys), renders the track and vehicles, updates the HUD, displays the countdown/GO indicator, and coordinates displaying the winner through `WinnerScreen`. It delegates game-state updates to `GameManager` and does not own countdown, timer, or lap-counting logic.
 4. **Vehicle:** Encapsulates vehicle attributes and core movement mechanics (`accelerate`, `brakeOrReverse`, `applyFriction`, `steerLeft`, `steerRight`, and `update`), while delegating polymorphic collision penalties to subclasses (`SportsCar`, `Truck`, `Bike`).
 5. **Collidable & TrackObject:** `Collidable` defines the shared collision contract (`isCollidingWith` and `applyEffect`), which `TrackObject` implements for shared collision detection while delegating specific effects polymorphically to `Obstacle`, `Boost`, and `OilSpill`.
+6. **HUD:** Displays live race information such as player names, current laps, vehicle speeds, elapsed race time, and countdown information. It receives updates through `update(GameManager gameManager)` and does not implement race logic.
+7. **WinnerScreen:** Displays the winner's name and finish time and provides Restart and Back to Menu actions. It receives the winner through `showWinner(Player winner)` and executes the supplied `Runnable` callbacks without directly managing `GameManager` or application navigation.
 
 ## Important Implementation Notes
 
@@ -241,5 +261,7 @@ classDiagram
 - Temporary effect timers (`boostTimer` and `controlLossTimer`) automatically count down and expire inside `Vehicle.update(dt)`.
 - Track boundary detection must represent the closed circuit's actual boundaries, not just the screen dimensions.
 - Package isolation must be maintained: classes inside `model` must not import any `javafx.*` packages.
+- `HUD` and `WinnerScreen` are UI components integrated into `RaceScene`; they do not own the game loop or race logic.
+- The `WinnerScreen` receives Restart and Back to Menu actions through `Runnable` callbacks.
 
 The diagram and `PROJECT_CONVENTIONS.md` must be updated together if the team agrees to change any shared class, attribute, method, or relationship.
