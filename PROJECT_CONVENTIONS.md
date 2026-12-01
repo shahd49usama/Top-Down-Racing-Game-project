@@ -7,7 +7,7 @@
 - **GUI Framework:** JavaFX
 - **IDE:** NetBeans
 - **Build Tool:** Apache Ant
-- **Architecture:** Object-Oriented Programming (OOP) — 15 Classes + 1 Interface (16 files total)
+- **Architecture:** Object-Oriented Programming (OOP) — 17 Classes + 1 Interface (18 files total)
 
 ## 2. Naming Conventions
 
@@ -43,7 +43,9 @@ src
 │   └── GameManager.java
 └── view
     ├── MenuScene.java
-    └── RaceScene.java
+    ├── RaceScene.java
+    ├── HUD.java
+    └── WinnerScreen.java
 ```
 
 ## 4. Class Responsibilities and Shared APIs
@@ -281,8 +283,8 @@ Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` 
 - `private GameManager gameManager`
 - `private AnimationTimer gameLoop`
 - `private Set<KeyCode> activeKeys`
-- `private Label hudLabel`
-- `private VBox winnerOverlay`
+- `private HUD hud`
+- `private WinnerScreen winnerScreen`
 
 **Constructor:**
 - `RaceScene(MainApp app, GameManager gameManager)`
@@ -291,13 +293,65 @@ Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` 
 - `getScene()`
 - `private handleInput(double dt)`
 - `private render()`
-- `private showWinnerOverlay()`
+
+**Integration:**
+- Creates and integrates the `HUD` and `WinnerScreen`.
+- Calls `hud.update(gameManager)` to refresh live race information.
+- Calls `winnerScreen.showWinner(winner)` when the race finishes.
+- Adds the UI nodes returned by `getNode()` to the appropriate JavaFX layout.
+- Keeps game logic in `GameManager`; `RaceScene` handles display, input, and integration.
 
 Controls:
 - **Player 1:** `W`, `A`, `S`, `D`
 - **Player 2:** `UP`, `DOWN`, `LEFT`, `RIGHT` (Arrow keys)
 
 Both players' inputs are processed simultaneously in each frame using `activeKeys` (`Set<KeyCode>`). Vehicle graphics rotate according to `vehicle.getAngle()`.
+
+#### HUD.java
+Displays live race information during gameplay.
+
+**Constructor:**
+- `HUD()`
+
+**Methods:**
+- `Node getNode()`
+- `void update(GameManager gameManager)`
+
+**Responsibilities:**
+- Displays both player names.
+- Displays current lap information.
+- Displays vehicle speeds.
+- Displays elapsed race time.
+- Displays countdown information when applicable.
+- Updates the displayed information using the provided `GameManager`.
+- Must not implement or modify race logic.
+
+Required import:
+- `javafx.scene.Node`
+
+#### WinnerScreen.java
+Displays the winner information after the race finishes.
+
+**Constructor:**
+- `WinnerScreen(Runnable onRestart, Runnable onBackToMenu)`
+
+**Methods:**
+- `Node getNode()`
+- `void showWinner(Player winner)`
+
+**Responsibilities:**
+- Displays the winner's name and finish time.
+- Provides a Restart button.
+- Provides a Back to Menu button.
+- Executes `onRestart` when Restart is clicked.
+- Executes `onBackToMenu` when Back to Menu is clicked.
+- Must not directly manage `GameManager` or create application scenes.
+
+Required imports:
+- `javafx.scene.Node`
+- `model.Player`
+
+`Runnable` is used to pass actions to WinnerScreen so that the buttons can trigger the appropriate application behavior without managing navigation themselves.
 
 ## 5. Shared Design Decisions
 
@@ -313,6 +367,10 @@ All team members must follow these decisions:
 8. Boost lasts approximately 2.0 seconds, and OilSpill control loss lasts approximately 1.0 second; timers expire automatically inside `Vehicle.update(dt)`.
 9. Vehicles cannot move before the countdown finishes (`gameManager.isRaceStarted()`).
 10. Package isolation is strictly enforced: `model` never imports `javafx.*`.
+11. `HUD` is responsible only for displaying race information and receives updates from `RaceScene` through `update(GameManager gameManager)`.
+12. `WinnerScreen` is a UI component inside `RaceScene`, and receives the winner through `showWinner(Player winner)`.
+13. `RaceScene` integrates both `HUD` and `WinnerScreen`; neither component owns the game loop or race logic.
+14. Restart and Back to Menu actions are passed to `WinnerScreen` as `Runnable` callbacks.
 
 ## 6. Constants
 
@@ -333,3 +391,19 @@ Keep constants in the class responsible for the relevant behavior (`MenuScene` f
 - Keep NetBeans build outputs (`/build/`, `/dist/`, `/nbproject/private/`) ignored in `.gitignore`.
 - Use clear, descriptive commit messages (e.g., `Add Collidable interface and TrackObject hierarchy`).
 - Do not change shared method signatures or constructors without updating `CLASS_DIAGRAM.md` and `PROJECT_CONVENTIONS.md` together.
+
+### Team Assignment
+
+- **Member 1:** `Vehicle`, `SportsCar`, `Truck`, `Bike`
+- **Member 2:** `Collidable`, `TrackObject`, `Obstacle`, `Boost`, `OilSpill`
+- **Member 3:** `Track`, `Checkpoint`
+- **Member 4:** `Player`, `GameManager`
+- **Member 5:** `MainApp`, `MenuScene`, `HUD`, `WinnerScreen`
+- **Member 6:** `RaceScene`
+
+### Coordination
+
+- Member 4 and Member 6 must coordinate on the `GameManager` integration with `RaceScene`.
+- Member 5 and Member 6 must follow the shared API contracts for `HUD`, `WinnerScreen`, and `RaceScene` defined in Section 4.3.
+- Member 5 and Member 4 must coordinate on race startup, restart behavior, and returning to the menu.
+- Any proposed changes to shared APIs must be discussed and agreed upon before implementation.
