@@ -10,4 +10,12 @@ package model;
  */
 public class SportsCar extends Vehicle {
 
+    public SportsCar() {
+        super("SportsCar", 340.0, 240.0, 165.0);
+    }
+
+    @Override
+    public void onCollision() {
+        setSpeed(getSpeed() * 0.45);
+    }
 }
