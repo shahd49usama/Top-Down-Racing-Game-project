@@ -1,4 +1,3 @@
-
 # 🏎️ Top-Down Racing Game
 
 A 2D multiplayer racing game developed using **Java and JavaFX**, applying Object-Oriented Programming (OOP) concepts through an interactive two-player racing experience.
@@ -67,9 +66,16 @@ Each vehicle has its own performance attributes and polymorphic `onCollision()` 
 - Individual lap counters and checkpoint tracking for both players.
 - Real-time elapsed race timer.
 - Automatic winner detection once a player completes the required laps.
-- Post-race winner overlay in `RaceScene` displaying the winner's name and finish time, with **Restart** and **Back to Menu** options.
+- Race restart and return-to-menu functionality through the winner screen.
 
-### 7. Bonus Features
+### 7. User Interface (`HUD` & `WinnerScreen`)
+
+- **HUD:** Displays both player names, current lap information, vehicle speeds, elapsed race time, and countdown information during gameplay.
+- **WinnerScreen:** Displays the winner's name and finish time after the race.
+- Provides **Restart** and **Back to Menu** buttons.
+- Integrated into `RaceScene` as UI components without managing game logic or the game loop.
+
+### 8. Bonus Features
 
 - **Realistic Car Rotation:** Vehicles rotate visually on the `Canvas` according to their current angle.
 - **Realistic Movement & Steering:** Vehicle displacement follows its heading angle using trigonometric calculations (`Math.cos` and `Math.sin`).
@@ -86,25 +92,25 @@ Each vehicle has its own performance attributes and polymorphic `onCollision()` 
 
 ## 🧠 Object-Oriented Programming Concepts
 
-The project consists of **15 classes and 1 interface (16 files total)** demonstrating the four main OOP principles:
+The project consists of **17 classes and 1 interface (18 files total)** demonstrating the four main OOP principles:
 
-| Concept       | Application                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| Abstraction   | `Collidable` interface and abstract `Vehicle` and `TrackObject` base classes.                 |
-| Inheritance   | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`; `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
+| Concept | Application |
+|---|---|
+| Abstraction | `Collidable` interface and abstract `Vehicle` and `TrackObject` base classes. |
+| Inheritance | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`; `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
 | Encapsulation | Private/protected fields with controlled access through getters, setters, and domain methods. |
-| Polymorphism  | Subclasses override `applyEffect(Vehicle)` and `onCollision()` to execute type-specific behaviors. |
+| Polymorphism | Subclasses override `applyEffect(Vehicle)` and `onCollision()` to execute type-specific behaviors. |
 
 Package isolation is strictly enforced: classes inside `model` contain pure Java game logic without importing `javafx.*`.
 
 ## 🎮 Controls
 
-| Action          | Player 1 | Player 2    |
-| --------------- | -------- | ----------- |
-| Accelerate      | `W`      | `Up Arrow`  |
-| Brake / Reverse | `S`      | `Down Arrow`|
-| Steer Left      | `A`      | `Left Arrow`|
-| Steer Right     | `D`      | `Right Arrow`|
+| Action | Player 1 | Player 2 |
+|---|---|---|
+| Accelerate | `W` | `Up Arrow` |
+| Brake / Reverse | `S` | `Down Arrow` |
+| Steer Left | `A` | `Left Arrow` |
+| Steer Right | `D` | `Right Arrow` |
 
 ## 🚀 Getting Started
 
@@ -121,7 +127,7 @@ Before running the project, make sure you have:
 1. Clone the repository:
 
    ```bash
-   git clone [https://github.com/shahd49usama/Top-Down-Racing-Game-project.git](https://github.com/shahd49usama/Top-Down-Racing-Game-project.git)
+   git clone https://github.com/shahd49usama/Top-Down-Racing-Game-project.git
    ```
 
 2. Open the project in **Apache NetBeans** (`File -> Open Project`).
@@ -138,7 +144,7 @@ Before running the project, make sure you have:
 
 ## 📂 Project Structure
 
-The codebase is organized into **3 packages** containing **15 classes and 1 interface (16 source files)**:
+The codebase is organized into **3 packages** containing **17 classes and 1 interface (18 source files)**:
 
 ```text
 TopDownRacing/
@@ -165,7 +171,9 @@ TopDownRacing/
 │   │
 │   └── view/
 │       ├── MenuScene.java
-│       └── RaceScene.java
+│       ├── RaceScene.java
+│       ├── HUD.java
+│       └── WinnerScreen.java
 │
 ├── .gitignore
 ├── build.xml
@@ -178,14 +186,14 @@ TopDownRacing/
 
 ## 👥 Team Members
 
-| No. | Team Member              | Student ID |
-| --- | ------------------------ | ---------- |
-| 1   | Shahd Usama Kassem       | 2404004    |
-| 2   | Maya Ayman Farouk        | 2404027    |
-| 3   | Arwa Mohamed Ahmed       | 2404026    |
-| 4   | jana EL-sayed Mohamed    | 2404016    |
-| 5   | Eyad Mohamed Abdelsattar | 2404011    |
-| 6   | Youssef Haitham ElHariry | 2404052    |
+| No. | Team Member | Student ID |
+|---|---|---|
+| 1 | Shahd Usama Kassem | 2404004 |
+| 2 | Maya Ayman Farouk | 2404027 |
+| 3 | Arwa Mohamed Ahmed | 2404026 |
+| 4 | jana EL-sayed Mohamed | 2404016 |
+| 5 | Eyad Mohamed Abdelsattar | 2404011 |
+| 6 | Youssef Haitham ElHariry | 2404052 |
 
 ## 📅 Project Information
 
