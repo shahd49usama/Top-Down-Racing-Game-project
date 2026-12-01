@@ -293,6 +293,7 @@ Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` 
 - `getScene()`
 - `private handleInput(double dt)`
 - `private render()`
+- `private showWinnerOverlay()`
 
 **Integration:**
 - Creates and integrates the `HUD` and `WinnerScreen`.
@@ -300,7 +301,8 @@ Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` 
 - Calls `winnerScreen.showWinner(winner)` when the race finishes.
 - Adds the UI nodes returned by `getNode()` to the appropriate JavaFX layout.
 - Keeps game logic in `GameManager`; `RaceScene` handles display, input, and integration.
-
+- Uses `showWinnerOverlay()` to display the winner through `winnerScreen.showWinner(winner)`.
+  
 Controls:
 - **Player 1:** `W`, `A`, `S`, `D`
 - **Player 2:** `UP`, `DOWN`, `LEFT`, `RIGHT` (Arrow keys)
@@ -396,13 +398,14 @@ Keep constants in the class responsible for the relevant behavior (`MenuScene` f
 
 - **Member 1:** `Vehicle`, `SportsCar`, `Truck`, `Bike`
 - **Member 2:** `Collidable`, `TrackObject`, `Obstacle`, `Boost`, `OilSpill`
-- **Member 3:** `Track`, `Checkpoint`
-- **Member 4:** `Player`, `GameManager`
+- **Member 3:** `Track`, `Checkpoint`, `Player`
+- **Member 4:** `GameManager`
 - **Member 5:** `MainApp`, `MenuScene`, `HUD`, `WinnerScreen`
 - **Member 6:** `RaceScene`
 
 ### Coordination
 
+- Member 3 and Member 4 must coordinate on the integration between `Player` and `GameManager`, especially checkpoint progression, lap validation, and player race progress.
 - Member 4 and Member 6 must coordinate on the `GameManager` integration with `RaceScene`.
 - Member 5 and Member 6 must follow the shared API contracts for `HUD`, `WinnerScreen`, and `RaceScene` defined in Section 4.3.
 - Member 5 and Member 4 must coordinate on race startup, restart behavior, and returning to the menu.
