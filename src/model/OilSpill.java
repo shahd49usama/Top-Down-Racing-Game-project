@@ -10,4 +10,19 @@ package model;
  */
 public class OilSpill extends TrackObject {
 
+    private double duration;
+
+    public OilSpill(double x, double y, double radius, double duration) {
+        super(x, y, radius);
+        this.duration = duration;
+    }
+
+    @Override
+    public void applyEffect(Vehicle v) {
+        if (!isActive() || v == null) {
+            return;
+        }
+        v.loseControl(duration);
+    }
 }
+

@@ -10,4 +10,6 @@ package model;
  */
 public interface Collidable {
 
+    boolean isCollidingWith(Vehicle v);
+    void applyEffect(Vehicle v);
 }
