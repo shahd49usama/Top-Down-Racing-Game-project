@@ -1,7 +1,4 @@
-package model;
 public class Player {
-
-
 private String name;
 private Vehicle vehicle;
 private final int totalLaps;
@@ -112,4 +109,16 @@ private void completeLap(double raceTimeSeconds) {
 
 public boolean allCheckpointsPassed(Track track) {
     return nextCheckpointIndex >= track.getCheckpointCount();
+}
+
+public String getLapText() {
+    return "Lap " + currentLap + "/" + totalLaps;
+}
+
+public final void resetProgress() {
+    currentLap = 1;
+    nextCheckpointIndex = 0;
+    finished = false;
+    finishTime = 0.0;
+}
 }
