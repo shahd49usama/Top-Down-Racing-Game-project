@@ -191,7 +191,7 @@ public class HUD {
             return;
         }
 
-        nameLabel.setText(player.getPlayerName());
+        nameLabel.setText(player.getName());
 
         vehicleLabel.setText(
             "Vehicle: " + player.getVehicle().getName()

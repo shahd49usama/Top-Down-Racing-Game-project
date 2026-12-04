@@ -127,7 +127,7 @@ public class WinnerScreen {
         }
 
         winnerLabel.setText(
-            "Winner: " + winner.getPlayerName()
+            "Winner: " + winner.getName()
         );
 
         int totalSeconds = (int) winner.getFinishTime();

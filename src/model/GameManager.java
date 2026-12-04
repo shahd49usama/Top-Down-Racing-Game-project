@@ -6,14 +6,11 @@ package model;
 
 import java.util.List;
 
-/**
- * Manages overall race state, pre-race countdown, elapsed race timer,
- * vehicle updates, collision checks, checkpoint/lap progression, and winner determination.
- */
 public class GameManager {
 
     public static final double COUNTDOWN_SECONDS = 3.0;
     private static final double OFF_TRACK_SPEED_FACTOR = 0.92;
+    private static final double VEHICLE_HALF_SIZE = 18.0;
 
     private Player playerOne;
     private Player playerTwo;
@@ -57,6 +54,13 @@ public class GameManager {
         defaultTrack.addCheckpoint(750.0, 460.0, 120.0, 40.0);
         defaultTrack.addCheckpoint(250.0, 460.0, 120.0, 40.0);
         defaultTrack.addCheckpoint(120.0, 320.0, 40.0, 120.0);
+
+        defaultTrack.addTrackObject(new Boost(450.0, 230.0, 20.0, 2.0));
+        defaultTrack.addTrackObject(new Obstacle(620.0, 210.0, 18.0));
+        defaultTrack.addTrackObject(new OilSpill(820.0, 360.0, 22.0, 1.0));
+        defaultTrack.addTrackObject(new Boost(520.0, 485.0, 20.0, 2.0));
+        defaultTrack.addTrackObject(new Obstacle(380.0, 470.0, 18.0));
+        defaultTrack.addTrackObject(new OilSpill(150.0, 400.0, 22.0, 1.0));
         return defaultTrack;
     }
 
@@ -77,7 +81,7 @@ public class GameManager {
     }
 
     private void placeVehicleAtStart(Player player, int index,
-                                   double fallbackX, double fallbackY, double fallbackAngle) {
+                                     double fallbackX, double fallbackY, double fallbackAngle) {
         if (player == null || player.getVehicle() == null) {
             return;
         }
@@ -90,7 +94,6 @@ public class GameManager {
             y = track.getStartY(index);
             angle = track.getStartAngle(index);
         } catch (IllegalArgumentException ignored) {
-            // Uses fallback starting grid coordinates when not explicitly set on Track
         }
 
         player.getVehicle().resetForRace(x, y, angle);
@@ -142,13 +145,41 @@ public class GameManager {
 
         vehicle.update(dt);
 
-        if (!track.isInsideBounds(vehicle.getX(), vehicle.getY())
-                || !track.isInsideBounds(vehicle.getX(), vehicle.getY())) {
+        double x = vehicle.getX();
+        double y = vehicle.getY();
+        boolean hitBorder = false;
+
+        if (x < VEHICLE_HALF_SIZE) {
+            x = VEHICLE_HALF_SIZE;
+            hitBorder = true;
+        } else if (x > track.getWidth() - VEHICLE_HALF_SIZE) {
+            x = track.getWidth() - VEHICLE_HALF_SIZE;
+            hitBorder = true;
+        }
+
+        if (y < VEHICLE_HALF_SIZE) {
+            y = VEHICLE_HALF_SIZE;
+            hitBorder = true;
+        } else if (y > track.getHeight() - VEHICLE_HALF_SIZE) {
+            y = track.getHeight() - VEHICLE_HALF_SIZE;
+            hitBorder = true;
+        }
+
+        if (hitBorder) {
+            vehicle.setPosition(x, y);
+            vehicle.setSpeed(vehicle.getSpeed() * OFF_TRACK_SPEED_FACTOR);
+        } else if (isOnGrass(x, y)) {
             vehicle.setSpeed(vehicle.getSpeed() * OFF_TRACK_SPEED_FACTOR);
         }
 
         checkCollisions(player);
         checkProgress(player);
+    }
+
+    private boolean isOnGrass(double x, double y) {
+        boolean outsideOuterRoad = x < 80.0 || x > 920.0 || y < 160.0 || y > 540.0;
+        boolean insideCenterGarden = x > 240.0 && x < 740.0 && y > 300.0 && y < 430.0;
+        return outsideOuterRoad || insideCenterGarden;
     }
 
     public void checkCollisions(Player player) {
