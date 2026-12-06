@@ -48,7 +48,7 @@ public class HUD {
         playerOneVehicle = new Label("SportsCar");
         playerOneLap = new Label("0 / 3");
         playerOneSpeed = new Label("0");
-        playerOneSpeedBar = createSpeedBar("#00e5ff");
+        playerOneSpeedBar = createSpeedBar("#1565c0");
 
         VBox p1Card = buildPlayerCard(
             playerOneName,
@@ -56,7 +56,7 @@ public class HUD {
             playerOneLap,
             playerOneSpeedBar,
             playerOneSpeed,
-            "#00e5ff",
+            "#1565c0",
             true
         );
 
@@ -64,7 +64,7 @@ public class HUD {
         playerTwoVehicle = new Label("Truck");
         playerTwoLap = new Label("0 / 3");
         playerTwoSpeed = new Label("0");
-        playerTwoSpeedBar = createSpeedBar("#76ff03");
+        playerTwoSpeedBar = createSpeedBar("#ff1744");
 
         VBox p2Card = buildPlayerCard(
             playerTwoName,
@@ -72,7 +72,7 @@ public class HUD {
             playerTwoLap,
             playerTwoSpeedBar,
             playerTwoSpeed,
-            "#76ff03",
+            "#ff1744",
             false
         );
 
@@ -131,7 +131,7 @@ public class HUD {
         );
 
         lapValueLabel.setStyle(
-            "-fx-text-fill: #ffd54f;" +
+            "-fx-text-fill: white;" +
             "-fx-font-size: 14px;" +
             "-fx-font-weight: bold;"
         );
@@ -169,7 +169,7 @@ public class HUD {
         card.setMaxHeight(Region.USE_PREF_SIZE);
         card.setPadding(new Insets(7, 13, 7, 13));
         card.setStyle(
-            "-fx-background-color: rgba(12, 18, 30, 0.88);" +
+            "-fx-background-color: rgba(10, 15, 26, 0.90);" +
             "-fx-background-radius: 13;" +
             "-fx-border-color: " + accentHex + ";" +
             "-fx-border-radius: 13;" +
@@ -177,7 +177,7 @@ public class HUD {
         );
 
         DropShadow shadow = new DropShadow();
-        shadow.setColor(Color.web(accentHex, 0.32));
+        shadow.setColor(Color.web(accentHex, 0.45));
         shadow.setRadius(14);
         card.setEffect(shadow);
 
@@ -187,7 +187,7 @@ public class HUD {
     private VBox buildCenterCapsule() {
         Label timeHeader = new Label("RACE TIME");
         timeHeader.setStyle(
-            "-fx-text-fill: #ffd54f;" +
+            "-fx-text-fill: #3b82f6;" +
             "-fx-font-size: 9px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 1.5px;"
@@ -200,7 +200,7 @@ public class HUD {
         );
 
         statusLabel.setStyle(
-            "-fx-text-fill: #00e5ff;" +
+            "-fx-text-fill: #2563eb;" +
             "-fx-font-size: 10px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 1px;"
@@ -212,9 +212,9 @@ public class HUD {
         capsule.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         capsule.setPadding(new Insets(6, 18, 6, 18));
         capsule.setStyle(
-            "-fx-background-color: rgba(12, 18, 30, 0.90);" +
+            "-fx-background-color: rgba(10, 15, 26, 0.92);" +
             "-fx-background-radius: 14;" +
-            "-fx-border-color: rgba(255, 213, 79, 0.75);" +
+            "-fx-border-color: linear-gradient(to right, #0d47a1, #ff1744);" +
             "-fx-border-radius: 14;" +
             "-fx-border-width: 1.5;"
         );
@@ -276,14 +276,14 @@ public class HUD {
 
         if (gameManager.isRaceFinished()) {
             statusLabel.setText("FINISHED");
-            statusLabel.setStyle("-fx-text-fill: #ffd54f; -fx-font-size: 10px; -fx-font-weight: bold;");
+            statusLabel.setStyle("-fx-text-fill: #ff5252; -fx-font-size: 10px; -fx-font-weight: bold;");
         } else if (!gameManager.isRaceStarted()) {
             int remaining = (int) Math.ceil(gameManager.getCountdownRemaining());
             statusLabel.setText(remaining > 0 ? "STARTS IN " + remaining : "GET READY");
-            statusLabel.setStyle("-fx-text-fill: #ff9100; -fx-font-size: 10px; -fx-font-weight: bold;");
+            statusLabel.setStyle("-fx-text-fill: #ff5252; -fx-font-size: 10px; -fx-font-weight: bold;");
         } else {
             statusLabel.setText("● LIVE RACE");
-            statusLabel.setStyle("-fx-text-fill: #76ff03; -fx-font-size: 10px; -fx-font-weight: bold;");
+            statusLabel.setStyle("-fx-text-fill: #3b82f6; -fx-font-size: 10px; -fx-font-weight: bold;");
         }
     }
 

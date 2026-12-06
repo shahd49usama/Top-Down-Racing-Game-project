@@ -47,21 +47,21 @@ public class WinnerScreen {
         root.setAlignment(Pos.CENTER);
 
         root.setStyle(
-            "-fx-background-color: rgba(15, 20, 30, 0.94);" +
+            "-fx-background-color: rgba(12, 17, 28, 0.95);" +
             "-fx-background-radius: 18;" +
-            "-fx-border-color: #ffd54f;" +
+            "-fx-border-color: linear-gradient(to right, #0d47a1, #ff1744);" +
             "-fx-border-width: 2.5;" +
             "-fx-border-radius: 18;"
         );
 
         DropShadow glow = new DropShadow();
-        glow.setColor(Color.web("#ffca28", 0.65));
+        glow.setColor(Color.web("#0d47a1", 0.85));
         glow.setRadius(28);
         root.setEffect(glow);
 
         badgeLabel = new Label("★ CHAMPION ★");
         badgeLabel.setStyle(
-            "-fx-text-fill: #00e5ff;" +
+            "-fx-text-fill: #2563eb;" +
             "-fx-font-size: 15px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 2px;"
@@ -69,7 +69,7 @@ public class WinnerScreen {
 
         titleLabel = new Label("RACE FINISHED!");
         titleLabel.setStyle(
-            "-fx-text-fill: #ffd54f;" +
+            "-fx-text-fill: #ff5252;" +
             "-fx-font-size: 32px;" +
             "-fx-font-weight: bold;"
         );
@@ -91,7 +91,7 @@ public class WinnerScreen {
         restartButton.setPrefWidth(155);
         restartButton.setPrefHeight(40);
         restartButton.setStyle(
-            "-fx-background-color: #00c853;" +
+            "-fx-background-color: #ff1744;" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 16px;" +
             "-fx-font-weight: bold;" +
@@ -103,7 +103,7 @@ public class WinnerScreen {
         backToMenuButton.setPrefWidth(155);
         backToMenuButton.setPrefHeight(40);
         backToMenuButton.setStyle(
-            "-fx-background-color: #2979ff;" +
+            "-fx-background-color: #0d47a1;" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 16px;" +
             "-fx-font-weight: bold;" +

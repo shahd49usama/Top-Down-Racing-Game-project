@@ -24,6 +24,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
 import javafx.scene.shape.ArcType;
 import model.Bike;
@@ -70,16 +71,25 @@ public class MenuScene {
             "-fx-text-fill: white;" +
             "-fx-letter-spacing: 3px;"
         );
-        DropShadow titleGlow = new DropShadow();
-        titleGlow.setColor(Color.web("#00e5ff", 0.75));
-        titleGlow.setRadius(22);
-        title.setEffect(titleGlow);
+
+        DropShadow outerGlow = new DropShadow();
+        outerGlow.setColor(Color.web("#1565c0", 0.95));
+        outerGlow.setRadius(45);
+        outerGlow.setSpread(0.28);
+
+        DropShadow innerGlow = new DropShadow();
+        innerGlow.setColor(Color.web("#2563eb", 1.0));
+        innerGlow.setRadius(15);
+        innerGlow.setSpread(0.45);
+        innerGlow.setInput(outerGlow);
+
+        title.setEffect(innerGlow);
 
         Label subtitle = new Label("NEON NIGHT CIRCUIT  •  SELECT YOUR VEHICLE");
         subtitle.setStyle(
             "-fx-font-size: 14px;" +
             "-fx-font-weight: bold;" +
-            "-fx-text-fill: #84ffff;" +
+            "-fx-text-fill: #ff5252;" +
             "-fx-letter-spacing: 2px;"
         );
 
@@ -88,9 +98,9 @@ public class MenuScene {
 
         playerOneVehicle = createStyledVehicleCombo("Sports Car");
         playerOnePreview = new Canvas(360, 110);
-        p1SpeedBar = createStatBar("#00e5ff");
-        p1AccelBar = createStatBar("#00e5ff");
-        p1HandlingBar = createStatBar("#00e5ff");
+        p1SpeedBar = createStatBar("#1565c0");
+        p1AccelBar = createStatBar("#1565c0");
+        p1HandlingBar = createStatBar("#1565c0");
         p1SpeedVal = createStatValueLabel();
         p1AccelVal = createStatValueLabel();
         p1HandlingVal = createStatValueLabel();
@@ -98,7 +108,7 @@ public class MenuScene {
         VBox playerOneCard = buildPlayerCard(
             "PLAYER 1",
             "W A S D",
-            "#00e5ff",
+            "#1565c0",
             playerOnePreview,
             playerOneVehicle,
             p1SpeedBar, p1SpeedVal,
@@ -108,9 +118,9 @@ public class MenuScene {
 
         playerTwoVehicle = createStyledVehicleCombo("Truck");
         playerTwoPreview = new Canvas(360, 110);
-        p2SpeedBar = createStatBar("#76ff03");
-        p2AccelBar = createStatBar("#76ff03");
-        p2HandlingBar = createStatBar("#76ff03");
+        p2SpeedBar = createStatBar("#ff1744");
+        p2AccelBar = createStatBar("#ff1744");
+        p2HandlingBar = createStatBar("#ff1744");
         p2SpeedVal = createStatValueLabel();
         p2AccelVal = createStatValueLabel();
         p2HandlingVal = createStatValueLabel();
@@ -118,7 +128,7 @@ public class MenuScene {
         VBox playerTwoCard = buildPlayerCard(
             "PLAYER 2",
             "ARROWS",
-            "#76ff03",
+            "#ff1744",
             playerTwoPreview,
             playerTwoVehicle,
             p2SpeedBar, p2SpeedVal,
@@ -133,7 +143,7 @@ public class MenuScene {
         lapLabel.setStyle(
             "-fx-font-size: 14px;" +
             "-fx-font-weight: bold;" +
-            "-fx-text-fill: #ffd54f;" +
+            "-fx-text-fill: #3b82f6;" +
             "-fx-letter-spacing: 1.5px;"
         );
 
@@ -141,7 +151,7 @@ public class MenuScene {
         lapSelection.getItems().addAll(1, 2, 3, 4, 5);
         lapSelection.setValue(3);
         lapSelection.setPrefWidth(100);
-        styleDarkComboBox(lapSelection, "#ffd54f");
+        styleDarkComboBox(lapSelection, "#0d47a1");
 
         HBox lapBox = new HBox(14, lapLabel, lapSelection);
         lapBox.setAlignment(Pos.CENTER);
@@ -150,7 +160,7 @@ public class MenuScene {
         lapBox.setStyle(
             "-fx-background-color: rgba(20, 28, 42, 0.9);" +
             "-fx-background-radius: 12;" +
-            "-fx-border-color: rgba(255, 213, 79, 0.45);" +
+            "-fx-border-color: linear-gradient(to right, #0d47a1, #ff1744);" +
             "-fx-border-radius: 12;" +
             "-fx-border-width: 1.5;"
         );
@@ -159,7 +169,7 @@ public class MenuScene {
         startButton.setPrefWidth(260);
         startButton.setPrefHeight(50);
         String baseBtnStyle =
-            "-fx-background-color: linear-gradient(to right, #00b0ff, #2979ff);" +
+            "-fx-background-color: linear-gradient(to right, #0d47a1, #d50000);" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 18px;" +
             "-fx-font-weight: bold;" +
@@ -167,8 +177,8 @@ public class MenuScene {
             "-fx-background-radius: 12;" +
             "-fx-cursor: hand;";
         String hoverBtnStyle =
-            "-fx-background-color: linear-gradient(to right, #00e5ff, #448aff);" +
-            "-fx-text-fill: #071019;" +
+            "-fx-background-color: linear-gradient(to right, #1565c0, #ff1744);" +
+            "-fx-text-fill: white;" +
             "-fx-font-size: 18px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 2px;" +
@@ -177,7 +187,7 @@ public class MenuScene {
         startButton.setStyle(baseBtnStyle);
 
         DropShadow btnGlow = new DropShadow();
-        btnGlow.setColor(Color.web("#00e5ff", 0.6));
+        btnGlow.setColor(Color.web("#0d47a1", 0.70));
         btnGlow.setRadius(18);
         startButton.setEffect(btnGlow);
 
@@ -193,7 +203,7 @@ public class MenuScene {
         mainLayout.setAlignment(Pos.CENTER);
         mainLayout.setPadding(new Insets(24, 40, 24, 40));
         mainLayout.setStyle(
-            "-fx-background-color: radial-gradient(center 50% 45%, radius 75%, #162238, #090d16);"
+            "-fx-background-color: radial-gradient(center 50% 45%, radius 75%, #111b30, #070a12);"
         );
         mainLayout.getChildren().addAll(
             headerBox,
@@ -262,7 +272,7 @@ public class MenuScene {
         card.setPadding(new Insets(20, 26, 20, 26));
         card.setPrefWidth(420);
         card.setStyle(
-            "-fx-background-color: rgba(17, 24, 38, 0.92);" +
+            "-fx-background-color: rgba(14, 20, 34, 0.94);" +
             "-fx-background-radius: 18;" +
             "-fx-border-color: " + accentHex + ";" +
             "-fx-border-radius: 18;" +
@@ -270,7 +280,7 @@ public class MenuScene {
         );
 
         DropShadow cardShadow = new DropShadow();
-        cardShadow.setColor(Color.web(accentHex, 0.28));
+        cardShadow.setColor(Color.web(accentHex, 0.35));
         cardShadow.setRadius(20);
         card.setEffect(cardShadow);
 
@@ -374,12 +384,12 @@ public class MenuScene {
 
         if (v1 != null) {
             updateStatsUI(v1, p1SpeedBar, p1SpeedVal, p1AccelBar, p1AccelVal, p1HandlingBar, p1HandlingVal);
-            drawVehiclePreview(playerOnePreview, v1, Color.web("#2979ff"), Color.web("#82b1ff"), Color.web("#00e5ff"));
+            drawVehiclePreview(playerOnePreview, v1, Color.web("#0d47a1"), Color.web("#3b82f6"), Color.web("#1565c0"));
         }
 
         if (v2 != null) {
             updateStatsUI(v2, p2SpeedBar, p2SpeedVal, p2AccelBar, p2AccelVal, p2HandlingBar, p2HandlingVal);
-            drawVehiclePreview(playerTwoPreview, v2, Color.web("#64dd17"), Color.web("#ccff90"), Color.web("#76ff03"));
+            drawVehiclePreview(playerTwoPreview, v2, Color.web("#ff1744"), Color.web("#ff8a80"), Color.web("#ff1744"));
         }
     }
 
@@ -408,7 +418,7 @@ public class MenuScene {
         gc.setFill(Color.web("#1d2432"));
         gc.fillRoundRect(0, 0, w, h, 18, 18);
 
-        gc.setStroke(neonAccent.deriveColor(0, 1, 1, 0.35));
+        gc.setStroke(neonAccent.deriveColor(0, 1, 1, 0.45));
         gc.setLineWidth(5.0);
         gc.strokeLine(12, 10, w - 12, 10);
         gc.strokeLine(12, h - 10, w - 12, h - 10);
@@ -428,15 +438,24 @@ public class MenuScene {
         gc.translate(w * 0.42, h * 0.5);
         gc.scale(2.25, 2.25);
 
+        RadialGradient underglow = new RadialGradient(
+                0, 0, 0, 0, 34, false, CycleMethod.NO_CYCLE,
+                new Stop(0.0, lightColor.deriveColor(0, 1, 1, 0.45)),
+                new Stop(0.65, bodyColor.deriveColor(0, 1, 1, 0.24)),
+                new Stop(1.0, Color.TRANSPARENT)
+        );
+        gc.setFill(underglow);
+        gc.fillOval(-34, -22, 68, 44);
+
         LinearGradient beam = new LinearGradient(
-                18, 0, 76, 0, false, CycleMethod.NO_CYCLE,
-                new Stop(0.0, lightColor.deriveColor(0, 1, 1, 0.55)),
+                18, 0, 82, 0, false, CycleMethod.NO_CYCLE,
+                new Stop(0.0, lightColor.deriveColor(0, 1, 1, 0.60)),
                 new Stop(1.0, Color.TRANSPARENT)
         );
         gc.setFill(beam);
         gc.fillPolygon(
-                new double[]{18, 76, 76, 18},
-                new double[]{-8, -20, 20, 8},
+                new double[]{18, 82, 82, 18},
+                new double[]{-8, -22, 22, 8},
                 4
         );
 
@@ -452,185 +471,320 @@ public class MenuScene {
     }
 
     private void drawSportsCar(GraphicsContext gc, Color bodyColor) {
-        gc.setFill(Color.web("#000000", 0.45));
-        gc.fillRoundRect(-23, -10, 46, 23, 12, 12);
+        gc.setFill(Color.web("#000000", 0.52));
+        gc.fillRoundRect(-23, -10.5, 46, 23, 10, 10);
+
+        gc.setStroke(Color.web("#455a64"));
+        gc.setLineWidth(1.6);
+        gc.strokeLine(-12, -5.5, -12, -11.5);
+        gc.strokeLine(-12, 5.5, -12, 11.5);
+        gc.strokeLine(9, -4.0, 11, -11.0);
+        gc.strokeLine(9, 4.0, 11, 11.0);
+        gc.strokeLine(12, -3.5, 11, -11.0);
+        gc.strokeLine(12, 3.5, 11, 11.0);
 
         gc.setFill(Color.web("#11161d"));
-        gc.fillRoundRect(-16, -13, 9, 4, 2, 2);
-        gc.fillRoundRect(-16, 9, 9, 4, 2, 2);
-        gc.fillRoundRect(8, -13, 9, 4, 2, 2);
-        gc.fillRoundRect(8, 9, 9, 4, 2, 2);
+        gc.fillRoundRect(-17.5, -14.2, 9.5, 4.4, 2, 2);
+        gc.fillRoundRect(-17.5, 9.8, 9.5, 4.4, 2, 2);
+        gc.fillRoundRect(7.0, -13.6, 8.2, 4.0, 2, 2);
+        gc.fillRoundRect(7.0, 9.6, 8.2, 4.0, 2, 2);
+
+        gc.setStroke(bodyColor.brighter());
+        gc.setLineWidth(1.0);
+        gc.strokeLine(-15.5, -12.0, -10.0, -12.0);
+        gc.strokeLine(-15.5, 12.0, -10.0, 12.0);
+        gc.strokeLine(8.8, -11.6, 13.4, -11.6);
+        gc.strokeLine(8.8, 11.6, 13.4, 11.6);
+
+        gc.setFill(Color.web("#1c242e"));
+        gc.fillPolygon(
+                new double[]{17.0, 23.5, 23.5, 17.0},
+                new double[]{-13.0, -9.5, 9.5, 13.0},
+                4
+        );
+        gc.setFill(bodyColor.brighter());
+        gc.fillPolygon(
+                new double[]{18.5, 22.8, 22.8, 18.5},
+                new double[]{-12.2, -9.2, 9.2, 12.2},
+                4
+        );
+        gc.setFill(Color.WHITE);
+        gc.fillRect(16.8, -13.6, 7.0, 1.4);
+        gc.fillRect(16.8, 12.2, 7.0, 1.4);
 
         LinearGradient bodyGrad = new LinearGradient(
-                0, -11, 0, 11, false, CycleMethod.NO_CYCLE,
+                0, -10, 0, 10, false, CycleMethod.NO_CYCLE,
                 new Stop(0.0, bodyColor.brighter()),
-                new Stop(0.5, bodyColor),
+                new Stop(0.45, bodyColor),
                 new Stop(1.0, bodyColor.darker())
         );
         gc.setFill(bodyGrad);
-        gc.fillRoundRect(-22, -10.5, 43, 21, 13, 13);
         gc.fillPolygon(
-                new double[]{10, 23, 23, 10},
-                new double[]{-10.5, -7, 7, 10.5},
+                new double[]{-18.5, -7.0, 3.0, 6.0, 6.0, 3.0, -7.0, -18.5},
+                new double[]{-3.2, -9.8, -9.2, -5.2, 5.2, 9.2, 9.8, 3.2},
+                8
+        );
+        gc.fillPolygon(
+                new double[]{3.0, 21.5, 21.5, 3.0},
+                new double[]{-5.2, -2.0, 2.0, 5.2},
                 4
         );
 
-        gc.fillOval(-16, -11.5, 10, 4);
-        gc.fillOval(-16, 7.5, 10, 4);
-        gc.fillOval(8, -11.5, 10, 4);
-        gc.fillOval(8, 7.5, 10, 4);
+        gc.setStroke(Color.web("#0a0e17", 0.55));
+        gc.setLineWidth(0.9);
+        gc.strokeLine(-6.5, -9.4, -6.5, 9.4);
+        gc.strokeLine(3.2, -5.0, 3.2, 5.0);
 
-        gc.setFill(Color.web("#ffffff", 0.85));
-        gc.fillRect(-19, -3.4, 40, 2.0);
-        gc.fillRect(-19, 1.4, 40, 2.0);
+        gc.setFill(Color.web("#0b0f17"));
+        gc.fillOval(2.2, -8.8, 2.8, 3.4);
+        gc.fillOval(2.2, 5.4, 2.8, 3.4);
 
-        gc.setFill(Color.web("#0d1b2a"));
+        gc.setFill(Color.web("#ffffff", 0.92));
         gc.fillPolygon(
-                new double[]{1, 10, 10, 1},
-                new double[]{-7.5, -5.5, 5.5, 7.5},
+                new double[]{-16.0, 20.5, 20.5, -16.0},
+                new double[]{-1.1, -0.7, 0.7, 1.1},
                 4
         );
-        gc.fillPolygon(
-                new double[]{-15, -8, -8, -15},
-                new double[]{-5.2, -6.8, 6.8, 5.2},
-                4
-        );
+        gc.fillRect(-5.0, -8.2, 6.5, 1.3);
+        gc.fillRect(-5.0, 6.9, 6.5, 1.3);
 
-        gc.setFill(bodyColor.darker());
-        gc.fillRoundRect(-8, -6.8, 10, 13.6, 4, 4);
+        gc.setFill(Color.web("#0d1117"));
+        gc.fillOval(-5.5, -3.8, 9.5, 7.6);
 
-        gc.setFill(bodyColor.brighter());
-        gc.fillRoundRect(3, -13.2, 4, 3, 2, 2);
-        gc.fillRoundRect(3, 10.2, 4, 3, 2, 2);
-
-        gc.setFill(Color.web("#1c2530"));
-        gc.fillRoundRect(-23.5, -11, 4.5, 22, 3, 3);
-        gc.setFill(bodyColor.brighter());
-        gc.fillRect(-24, -11.5, 5.5, 2);
-        gc.fillRect(-24, 9.5, 5.5, 2);
+        gc.setStroke(Color.web("#263238"));
+        gc.setLineWidth(1.6);
+        gc.strokeArc(-3.5, -3.5, 8.0, 7.0, -75, 150, ArcType.OPEN);
+        gc.strokeLine(1.0, 0.0, 4.5, 0.0);
 
         gc.setFill(Color.WHITE);
-        gc.fillOval(19, -8, 4, 3.2);
-        gc.fillOval(19, 4.8, 4, 3.2);
+        gc.fillOval(-3.8, -2.8, 5.6, 5.6);
+        gc.setFill(bodyColor);
+        gc.fillRect(-3.2, -0.8, 4.4, 1.6);
+        gc.setFill(Color.web("#0d1b2a"));
+        gc.fillArc(-1.2, -2.4, 3.6, 4.8, -60, 120, ArcType.CHORD);
+        gc.setFill(Color.web("#ffffff", 0.65));
+        gc.fillOval(-0.2, -1.5, 1.5, 1.0);
+
+        gc.setFill(bodyColor.darker());
+        gc.fillRoundRect(-8.5, -2.2, 3.5, 4.4, 2, 2);
+        gc.setFill(Color.web("#11161d"));
+        gc.fillRect(-6.0, -1.5, 1.5, 3.0);
+
+        gc.setFill(Color.web("#1c242e"));
+        gc.fillRoundRect(-24.2, -11.2, 4.8, 22.4, 2, 2);
+        gc.setFill(bodyColor.brighter());
+        gc.fillRect(-23.2, -10.5, 2.2, 21.0);
+        gc.setFill(Color.WHITE);
+        gc.fillRect(-24.6, -11.6, 5.6, 1.3);
+        gc.fillRect(-24.6, 10.3, 5.6, 1.3);
 
         gc.setFill(Color.web("#ff1744"));
-        gc.fillRect(-22.5, -8.5, 2.5, 4.5);
-        gc.fillRect(-22.5, 4.0, 2.5, 4.5);
+        gc.fillRect(-24.8, -1.6, 1.8, 3.2);
     }
 
     private void drawRacingTruck(GraphicsContext gc, Color bodyColor) {
-        gc.setFill(Color.web("#000000", 0.48));
-        gc.fillRoundRect(-24, -11, 48, 25, 8, 8);
+        gc.setFill(Color.web("#000000", 0.52));
+        gc.fillRoundRect(-28.5, -10.0, 54.0, 23.5, 7, 7);
 
         gc.setFill(Color.web("#11161d"));
-        gc.fillRoundRect(-19, -14.5, 7, 4, 2, 2);
-        gc.fillRoundRect(-19, 10.5, 7, 4, 2, 2);
-        gc.fillRoundRect(-10, -14.5, 7, 4, 2, 2);
-        gc.fillRoundRect(-10, 10.5, 7, 4, 2, 2);
-        gc.fillRoundRect(10, -14.5, 8, 4, 2, 2);
-        gc.fillRoundRect(10, 10.5, 8, 4, 2, 2);
-
-        gc.setFill(bodyColor.darker());
-        gc.fillRoundRect(-23, -12, 25, 24, 5, 5);
+        gc.fillRoundRect(-25.5, -13.8, 6.2, 3.6, 2, 2);
+        gc.fillRoundRect(-25.5, 10.2, 6.2, 3.6, 2, 2);
+        gc.fillRoundRect(-18.0, -13.8, 6.2, 3.6, 2, 2);
+        gc.fillRoundRect(-18.0, 10.2, 6.2, 3.6, 2, 2);
+        gc.fillRoundRect(-4.5, -13.8, 6.5, 3.6, 2, 2);
+        gc.fillRoundRect(-4.5, 10.2, 6.5, 3.6, 2, 2);
+        gc.fillRoundRect(12.5, -13.8, 7.0, 3.6, 2, 2);
+        gc.fillRoundRect(12.5, 10.2, 7.0, 3.6, 2, 2);
 
         gc.setFill(Color.web("#1c242e"));
-        gc.fillRoundRect(-20, -9, 19, 18, 3, 3);
+        gc.fillRect(-6.5, -8.5, 6.0, 17.0);
+        gc.setStroke(Color.web("#78909c"));
+        gc.setLineWidth(1.2);
+        gc.strokeLine(-5.5, -4.0, -1.0, -2.5);
+        gc.strokeLine(-5.5, 4.0, -1.0, 2.5);
 
-        gc.setFill(bodyColor.brighter());
-        gc.fillRect(-19, -3.2, 17, 2.2);
-        gc.fillRect(-19, 1.0, 17, 2.2);
+        LinearGradient trailerGrad = new LinearGradient(
+                0, -11, 0, 11, false, CycleMethod.NO_CYCLE,
+                new Stop(0.0, Color.web("#ffffff")),
+                new Stop(0.5, Color.web("#cfd8dc")),
+                new Stop(1.0, Color.web("#78909c"))
+        );
+        gc.setFill(trailerGrad);
+        gc.fillRoundRect(-28.0, -11.0, 23.0, 22.0, 3, 3);
+
+        gc.setStroke(Color.web("#546e7a", 0.65));
+        gc.setLineWidth(1.0);
+        for (double rx = -25.0; rx <= -7.0; rx += 3.6) {
+            gc.strokeLine(rx, -10.5, rx, 10.5);
+        }
+
+        gc.setFill(bodyColor);
+        gc.fillRect(-27.5, -9.2, 22.0, 2.4);
+        gc.fillRect(-27.5, 6.8, 22.0, 2.4);
+
+        gc.setFill(Color.web("#455a64"));
+        gc.fillRect(-28.4, -10.8, 1.4, 21.6);
+        gc.setFill(Color.web("#ff1744"));
+        gc.fillRect(-28.8, -9.5, 1.6, 3.5);
+        gc.fillRect(-28.8, 6.0, 1.6, 3.5);
+
+        gc.setFill(Color.web("#cfd8dc"));
+        gc.fillOval(-2.2, -12.6, 3.2, 3.2);
+        gc.fillOval(-2.2, 9.4, 3.2, 3.2);
+        gc.setFill(Color.web("#263238"));
+        gc.fillOval(-1.4, -11.8, 1.6, 1.6);
+        gc.fillOval(-1.4, 10.2, 1.6, 1.6);
 
         LinearGradient cabGrad = new LinearGradient(
-                0, -12, 0, 12, false, CycleMethod.NO_CYCLE,
+                0, -11.2, 0, 11.2, false, CycleMethod.NO_CYCLE,
                 new Stop(0.0, bodyColor.brighter()),
                 new Stop(0.5, bodyColor),
                 new Stop(1.0, bodyColor.darker())
         );
         gc.setFill(cabGrad);
-        gc.fillRoundRect(0, -12, 22, 24, 7, 7);
-
-        gc.setFill(Color.web("#cfd8dc"));
-        gc.fillRoundRect(20, -10, 3, 20, 2, 2);
-
-        gc.setFill(Color.web("#0d1b2a"));
-        gc.fillRoundRect(11, -9.5, 7, 19, 4, 4);
-
-        gc.setFill(Color.web("#ffd54f"));
-        gc.fillOval(6.5, -7, 2.5, 2.5);
-        gc.fillOval(6.5, -2.5, 2.5, 2.5);
-        gc.fillOval(6.5, 1.5, 2.5, 2.5);
-        gc.fillOval(6.5, 5.5, 2.5, 2.5);
-
-        gc.setFill(Color.web("#b0bec5"));
-        gc.fillOval(-1, -13.8, 4, 4);
-        gc.fillOval(-1, 9.8, 4, 4);
-
-        gc.setFill(bodyColor.brighter());
-        gc.fillRoundRect(12, -14.8, 4, 3, 2, 2);
-        gc.fillRoundRect(12, 11.8, 4, 3, 2, 2);
-
-        gc.setFill(Color.WHITE);
-        gc.fillOval(20, -9, 3.5, 3.5);
-        gc.fillOval(20, 5.5, 3.5, 3.5);
-
-        gc.setFill(Color.web("#ff1744"));
-        gc.fillRect(-23.5, -9.5, 2.5, 4.5);
-        gc.fillRect(-23.5, 5.0, 2.5, 4.5);
-    }
-
-    private void drawSuperBike(GraphicsContext gc, Color bodyColor) {
-        gc.setFill(Color.web("#000000", 0.45));
-        gc.fillOval(-19, -6, 38, 15);
-
-        gc.setFill(Color.web("#11161d"));
-        gc.fillRoundRect(-19, -4.5, 11, 9, 4, 4);
-        gc.fillRoundRect(9, -4.5, 11, 9, 4, 4);
-
-        gc.setStroke(Color.web("#b0bec5"));
-        gc.setLineWidth(2.2);
-        gc.strokeLine(10, -4, 17, 0);
-        gc.strokeLine(10, 4, 17, 0);
-
-        gc.setStroke(Color.web("#cfd8dc"));
-        gc.setLineWidth(2.5);
-        gc.strokeLine(5, -10.5, 5, 10.5);
+        gc.fillRoundRect(-1.5, -11.2, 23.5, 22.4, 6, 6);
 
         gc.setFill(bodyColor.darker());
+        gc.fillRoundRect(0.0, -9.6, 9.0, 19.2, 4, 4);
+        gc.setFill(Color.web("#ffffff", 0.85));
+        gc.fillRect(10.0, -2.6, 11.5, 1.6);
+        gc.fillRect(10.0, 1.0, 11.5, 1.6);
+
+        gc.setFill(Color.web("#0d1b2a"));
         gc.fillPolygon(
-                new double[]{-18, -6, -6, -18},
-                new double[]{-2.8, -5.8, 5.8, 2.8},
+                new double[]{9.5, 14.5, 14.5, 9.5},
+                new double[]{-9.2, -8.2, 8.2, 9.2},
+                4
+        );
+        gc.setFill(Color.web("#ffffff", 0.35));
+        gc.fillPolygon(
+                new double[]{10.5, 13.5, 13.5, 10.5},
+                new double[]{-7.5, -6.8, -1.5, -2.0},
                 4
         );
 
-        gc.setFill(bodyColor);
-        gc.fillRoundRect(-8, -6.5, 18, 13, 8, 8);
+        gc.setFill(Color.web("#60a5fa"));
+        for (double ly = -7.0; ly <= 7.0; ly += 3.5) {
+            gc.fillOval(8.0, ly - 0.9, 1.8, 1.8);
+        }
+
+        gc.setFill(bodyColor.brighter());
+        gc.fillRoundRect(11.5, -14.2, 3.4, 2.6, 1.5, 1.5);
+        gc.fillRoundRect(11.5, 11.6, 3.4, 2.6, 1.5, 1.5);
+
+        gc.setFill(Color.web("#eceff1"));
+        gc.fillRoundRect(20.5, -10.2, 3.0, 20.4, 2, 2);
+        gc.setFill(Color.web("#37474f"));
+        gc.fillRect(21.2, -5.5, 1.8, 11.0);
+
+        gc.setFill(Color.WHITE);
+        gc.fillOval(20.8, -9.2, 3.2, 3.0);
+        gc.fillOval(20.8, 6.2, 3.2, 3.0);
+    }
+
+    private void drawSuperBike(GraphicsContext gc, Color bodyColor) {
+        gc.setFill(Color.web("#000000", 0.48));
+        gc.fillOval(-19.5, -6.0, 39.0, 15.0);
+
+        gc.setFill(Color.web("#11161d"));
+        gc.fillRoundRect(-19.0, -4.6, 11.0, 9.2, 4, 4);
+        gc.fillRoundRect(9.0, -4.0, 11.0, 8.0, 4, 4);
+
+        gc.setStroke(Color.web("#78909c"));
+        gc.setLineWidth(2.0);
+        gc.strokeLine(-14.0, -4.8, -6.0, -3.5);
+        gc.strokeLine(-14.0, 4.8, -6.0, 3.5);
+
+        gc.setFill(Color.web("#cfd8dc"));
         gc.fillPolygon(
-                new double[]{4, 17, 4},
-                new double[]{-7.2, 0, 7.2},
+                new double[]{-8.0, -16.5, -15.5, -7.0},
+                new double[]{4.5, 7.2, 9.0, 6.2},
+                4
+        );
+        gc.setFill(Color.web("#2563eb"));
+        gc.fillOval(-17.0, 7.0, 2.2, 2.2);
+
+        gc.setStroke(Color.web("#ffd54f"));
+        gc.setLineWidth(2.0);
+        gc.strokeLine(9.5, -3.8, 15.5, 0.0);
+        gc.strokeLine(9.5, 3.8, 15.5, 0.0);
+
+        gc.setStroke(Color.web("#cfd8dc"));
+        gc.setLineWidth(2.2);
+        gc.strokeLine(6.8, -9.8, 8.5, -5.0);
+        gc.strokeLine(6.8, 9.8, 8.5, 5.0);
+
+        gc.setFill(bodyColor.darker());
+        gc.fillPolygon(
+                new double[]{-18.0, -7.5, -7.5, -18.0},
+                new double[]{-2.2, -5.2, 5.2, 2.2},
+                4
+        );
+
+        LinearGradient fairingGrad = new LinearGradient(
+                0, -7, 0, 7, false, CycleMethod.NO_CYCLE,
+                new Stop(0.0, bodyColor.brighter()),
+                new Stop(0.5, bodyColor),
+                new Stop(1.0, bodyColor.darker())
+        );
+        gc.setFill(fairingGrad);
+        gc.fillRoundRect(-8.0, -6.4, 19.0, 12.8, 8, 8);
+        gc.fillPolygon(
+                new double[]{6.0, 17.5, 6.0},
+                new double[]{-6.8, 0.0, 6.8},
                 3
         );
 
-        gc.setFill(Color.web("#263238"));
-        gc.fillRoundRect(-6, -8, 10, 16, 6, 6);
+        gc.setFill(Color.web("#1c242e"));
+        gc.fillPolygon(
+                new double[]{9.0, 12.5, 11.0},
+                new double[]{-6.2, -8.5, -5.5},
+                3
+        );
+        gc.fillPolygon(
+                new double[]{9.0, 12.5, 11.0},
+                new double[]{6.2, 8.5, 5.5},
+                3
+        );
+
+        gc.setFill(Color.web("#93c5fd", 0.78));
+        gc.fillPolygon(
+                new double[]{8.5, 14.5, 8.5},
+                new double[]{-3.8, 0.0, 3.8},
+                3
+        );
+
+        gc.setFill(Color.web("#1e2530"));
+        gc.fillRoundRect(-8.5, -5.8, 11.5, 11.6, 6, 6);
+        gc.setFill(bodyColor.brighter());
+        gc.fillRoundRect(-7.5, -2.5, 7.0, 5.0, 3, 3);
+
+        gc.setStroke(Color.web("#263238"));
+        gc.setLineWidth(2.6);
+        gc.strokeLine(0.0, -5.2, 6.8, -8.5);
+        gc.strokeLine(0.0, 5.2, 6.8, 8.5);
+        gc.setFill(Color.WHITE);
+        gc.fillOval(5.6, -9.6, 2.6, 2.6);
+        gc.fillOval(5.6, 7.0, 2.6, 2.6);
 
         gc.setFill(Color.WHITE);
-        gc.fillOval(-5, -5.5, 11, 11);
+        gc.fillOval(-4.0, -6.8, 3.2, 2.2);
+        gc.fillOval(-4.0, 4.6, 3.2, 2.2);
 
+        gc.setFill(Color.WHITE);
+        gc.fillOval(0.2, -4.6, 9.2, 9.2);
         gc.setFill(bodyColor);
-        gc.fillRect(-4, -1.2, 8, 2.4);
-
-        gc.setFill(Color.web("#00e5ff"));
-        gc.fillArc(-2, -4.5, 8, 9, -55, 110, ArcType.CHORD);
-
-        gc.setFill(Color.web("#90a4ae"));
-        gc.fillRect(-19, -6.2, 6, 2.2);
-        gc.fillRect(-19, 4.0, 6, 2.2);
+        gc.fillRect(0.8, -1.1, 7.5, 2.2);
+        gc.setFill(Color.web("#0d1b2a"));
+        gc.fillArc(3.2, -3.8, 6.2, 7.6, -58, 116, ArcType.CHORD);
+        gc.setFill(Color.web("#ffffff", 0.65));
+        gc.fillOval(5.0, -2.2, 2.0, 1.2);
 
         gc.setFill(Color.WHITE);
-        gc.fillOval(15, -1.8, 3.5, 3.6);
+        gc.fillOval(15.5, -1.5, 2.8, 3.0);
 
         gc.setFill(Color.web("#ff1744"));
-        gc.fillRect(-18.5, -2.0, 2.0, 4.0);
+        gc.fillRect(-18.5, -1.6, 1.8, 3.2);
     }
 
     private Vehicle createVehicle(String type) {

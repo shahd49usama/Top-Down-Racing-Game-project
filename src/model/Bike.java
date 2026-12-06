@@ -11,7 +11,7 @@ package model;
 public class Bike extends Vehicle {
 
     public Bike() {
-        super("Bike", 310.0, 270.0, 230.0);
+        super("Bike", 310.0, 235.0, 230.0);
     }
 
     @Override
