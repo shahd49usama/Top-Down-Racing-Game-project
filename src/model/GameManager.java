@@ -11,6 +11,7 @@ public class GameManager {
     public static final double COUNTDOWN_SECONDS = 3.0;
     private static final double OFF_TRACK_SPEED_FACTOR = 0.92;
     private static final double VEHICLE_HALF_SIZE = 18.0;
+    public static double ROAD_HALF_WIDTH;
 
     private Player playerOne;
     private Player playerTwo;
