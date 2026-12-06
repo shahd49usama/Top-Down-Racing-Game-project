@@ -4,13 +4,41 @@
  */
 package model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GameManager {
 
     public static final double COUNTDOWN_SECONDS = 3.0;
-    private static final double OFF_TRACK_SPEED_FACTOR = 0.92;
-    private static final double VEHICLE_HALF_SIZE = 18.0;
+    public static final double ROAD_HALF_WIDTH = 60.0;
+    private static final double WALL_BOUNCE_SPEED_FACTOR = 0.85;
+    private static final double VEHICLE_HALF_SIZE = 16.0;
+
+    private static final double[][] CONTROL_POINTS = {
+        {240.0, 620.0},
+        {420.0, 620.0},
+        {620.0, 620.0},
+        {820.0, 620.0},
+        {980.0, 615.0},
+        {1110.0, 565.0},
+        {1165.0, 455.0},
+        {1165.0, 325.0},
+        {1125.0, 200.0},
+        {1010.0, 150.0},
+        {880.0, 165.0},
+        {795.0, 255.0},
+        {725.0, 365.0},
+        {640.0, 405.0},
+        {555.0, 365.0},
+        {485.0, 255.0},
+        {400.0, 165.0},
+        {260.0, 155.0},
+        {145.0, 225.0},
+        {115.0, 365.0},
+        {145.0, 515.0}
+    };
+
+    private static final List<double[]> TRACK_CENTERLINE = buildSmoothCenterline();
 
     private Player playerOne;
     private Player playerTwo;
@@ -45,22 +73,60 @@ public class GameManager {
         resetRaceState();
     }
 
-    private static Track createDefaultTrack() {
-        Track defaultTrack = new Track("Circuit 1", 1000.0, 650.0);
-        defaultTrack.setStartPosition(0, 140.0, 235.0, 0.0);
-        defaultTrack.setStartPosition(1, 140.0, 285.0, 0.0);
-        defaultTrack.setFinishLine(210.0, 200.0, 20.0, 120.0);
-        defaultTrack.addCheckpoint(750.0, 200.0, 40.0, 120.0);
-        defaultTrack.addCheckpoint(750.0, 460.0, 120.0, 40.0);
-        defaultTrack.addCheckpoint(250.0, 460.0, 120.0, 40.0);
-        defaultTrack.addCheckpoint(120.0, 320.0, 40.0, 120.0);
+    private static List<double[]> buildSmoothCenterline() {
+        List<double[]> points = new ArrayList<>();
+        int n = CONTROL_POINTS.length;
+        int samplesPerSegment = 18;
 
-        defaultTrack.addTrackObject(new Boost(450.0, 230.0, 20.0, 2.0));
-        defaultTrack.addTrackObject(new Obstacle(620.0, 210.0, 18.0));
-        defaultTrack.addTrackObject(new OilSpill(820.0, 360.0, 22.0, 1.0));
-        defaultTrack.addTrackObject(new Boost(520.0, 485.0, 20.0, 2.0));
-        defaultTrack.addTrackObject(new Obstacle(380.0, 470.0, 18.0));
-        defaultTrack.addTrackObject(new OilSpill(150.0, 400.0, 22.0, 1.0));
+        for (int i = 0; i < n; i++) {
+            double[] p0 = CONTROL_POINTS[(i - 1 + n) % n];
+            double[] p1 = CONTROL_POINTS[i];
+            double[] p2 = CONTROL_POINTS[(i + 1) % n];
+            double[] p3 = CONTROL_POINTS[(i + 2) % n];
+
+            for (int s = 0; s < samplesPerSegment; s++) {
+                double t = (double) s / samplesPerSegment;
+                double t2 = t * t;
+                double t3 = t2 * t;
+
+                double x = 0.5 * ((2.0 * p1[0])
+                        + (-p0[0] + p2[0]) * t
+                        + (2.0 * p0[0] - 5.0 * p1[0] + 4.0 * p2[0] - p3[0]) * t2
+                        + (-p0[0] + 3.0 * p1[0] - 3.0 * p2[0] + p3[0]) * t3);
+
+                double y = 0.5 * ((2.0 * p1[1])
+                        + (-p0[1] + p2[1]) * t
+                        + (2.0 * p0[1] - 5.0 * p1[1] + 4.0 * p2[1] - p3[1]) * t2
+                        + (-p0[1] + 3.0 * p1[1] - 3.0 * p2[1] + p3[1]) * t3);
+
+                points.add(new double[]{x, y});
+            }
+        }
+        return points;
+    }
+
+    public static List<double[]> getTrackCenterline() {
+        return TRACK_CENTERLINE;
+    }
+
+    private static Track createDefaultTrack() {
+        Track defaultTrack = new Track("Neon Night Circuit", 1280.0, 720.0);
+        defaultTrack.setStartPosition(0, 315.0, 598.0, 0.0);
+        defaultTrack.setStartPosition(1, 315.0, 642.0, 0.0);
+        defaultTrack.setFinishLine(385.0, 555.0, 25.0, 130.0);
+
+        defaultTrack.addCheckpoint(1095.0, 360.0, 140.0, 40.0);
+        defaultTrack.addCheckpoint(960.0, 82.0, 40.0, 140.0);
+        defaultTrack.addCheckpoint(620.0, 335.0, 40.0, 140.0);
+        defaultTrack.addCheckpoint(240.0, 85.0, 40.0, 140.0);
+
+        defaultTrack.addTrackObject(new Boost(680.0, 620.0, 22.0, 2.0));
+        defaultTrack.addTrackObject(new OilSpill(1199.0, 325.0, 21.0, 1.0));
+        defaultTrack.addTrackObject(new Boost(1010.0, 150.0, 22.0, 2.0));
+        defaultTrack.addTrackObject(new Obstacle(773.0, 318.0, 30.0));
+        defaultTrack.addTrackObject(new OilSpill(548.0, 292.0, 21.0, 1.0));
+        defaultTrack.addTrackObject(new Boost(260.0, 155.0, 22.0, 2.0));
+        defaultTrack.addTrackObject(new Obstacle(109.0, 443.0, 30.0));
         return defaultTrack;
     }
 
@@ -76,8 +142,8 @@ public class GameManager {
         playerOne.resetProgress();
         playerTwo.resetProgress();
 
-        placeVehicleAtStart(playerOne, 0, 140.0, 235.0, 0.0);
-        placeVehicleAtStart(playerTwo, 1, 140.0, 285.0, 0.0);
+        placeVehicleAtStart(playerOne, 0, 315.0, 598.0, 0.0);
+        placeVehicleAtStart(playerTwo, 1, 315.0, 642.0, 0.0);
     }
 
     private void placeVehicleAtStart(Player player, int index,
@@ -144,42 +210,54 @@ public class GameManager {
         }
 
         vehicle.update(dt);
-
-        double x = vehicle.getX();
-        double y = vehicle.getY();
-        boolean hitBorder = false;
-
-        if (x < VEHICLE_HALF_SIZE) {
-            x = VEHICLE_HALF_SIZE;
-            hitBorder = true;
-        } else if (x > track.getWidth() - VEHICLE_HALF_SIZE) {
-            x = track.getWidth() - VEHICLE_HALF_SIZE;
-            hitBorder = true;
-        }
-
-        if (y < VEHICLE_HALF_SIZE) {
-            y = VEHICLE_HALF_SIZE;
-            hitBorder = true;
-        } else if (y > track.getHeight() - VEHICLE_HALF_SIZE) {
-            y = track.getHeight() - VEHICLE_HALF_SIZE;
-            hitBorder = true;
-        }
-
-        if (hitBorder) {
-            vehicle.setPosition(x, y);
-            vehicle.setSpeed(vehicle.getSpeed() * OFF_TRACK_SPEED_FACTOR);
-        } else if (isOnGrass(x, y)) {
-            vehicle.setSpeed(vehicle.getSpeed() * OFF_TRACK_SPEED_FACTOR);
-        }
+        constrainToTrackWalls(vehicle);
 
         checkCollisions(player);
         checkProgress(player);
     }
 
-    private boolean isOnGrass(double x, double y) {
-        boolean outsideOuterRoad = x < 80.0 || x > 920.0 || y < 160.0 || y > 540.0;
-        boolean insideCenterGarden = x > 240.0 && x < 740.0 && y > 300.0 && y < 430.0;
-        return outsideOuterRoad || insideCenterGarden;
+    private void constrainToTrackWalls(Vehicle vehicle) {
+        double vx = vehicle.getX();
+        double vy = vehicle.getY();
+
+        double bestDistSq = Double.MAX_VALUE;
+        double closestX = vx;
+        double closestY = vy;
+
+        int size = TRACK_CENTERLINE.size();
+        for (int i = 0; i < size; i++) {
+            double[] a = TRACK_CENTERLINE.get(i);
+            double[] b = TRACK_CENTERLINE.get((i + 1) % size);
+
+            double abx = b[0] - a[0];
+            double aby = b[1] - a[1];
+            double lenSq = abx * abx + aby * aby;
+            double t = (lenSq == 0.0) ? 0.0 : ((vx - a[0]) * abx + (vy - a[1]) * aby) / lenSq;
+            t = Math.max(0.0, Math.min(1.0, t));
+
+            double projX = a[0] + t * abx;
+            double projY = a[1] + t * aby;
+            double dx = vx - projX;
+            double dy = vy - projY;
+            double distSq = dx * dx + dy * dy;
+
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq;
+                closestX = projX;
+                closestY = projY;
+            }
+        }
+
+        double maxAllowedOffset = ROAD_HALF_WIDTH - VEHICLE_HALF_SIZE;
+        double dist = Math.sqrt(bestDistSq);
+
+        if (dist > maxAllowedOffset && dist > 0.0001) {
+            double ratio = maxAllowedOffset / dist;
+            double clampedX = closestX + (vx - closestX) * ratio;
+            double clampedY = closestY + (vy - closestY) * ratio;
+            vehicle.setPosition(clampedX, clampedY);
+            vehicle.setSpeed(vehicle.getSpeed() * WALL_BOUNCE_SPEED_FACTOR);
+        }
     }
 
     public void checkCollisions(Player player) {
@@ -227,6 +305,10 @@ public class GameManager {
 
     public Track getTrack() {
         return track;
+    }
+
+    public int getTotalLaps() {
+        return totalLaps;
     }
 
     public Player getWinner() {

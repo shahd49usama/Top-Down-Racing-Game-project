@@ -4,25 +4,24 @@
  */
 package model;
 
-/**
- *
- * @author DELL
- */
 public class Boost extends TrackObject {
 
-    private double duration;
+    private double boostDuration;
 
-    public Boost(double x, double y, double radius, double duration) {
+    public Boost(double x, double y, double radius, double boostDuration) {
         super(x, y, radius);
-        this.duration = duration;
+        this.boostDuration = boostDuration;
     }
 
     @Override
     public void applyEffect(Vehicle v) {
-        if (!isActive() || v == null) {
+        if (!active || v == null) {
             return;
         }
-        v.activateBoost(duration);
-        setActive(false);
+        v.activateBoost(boostDuration);
+    }
+
+    public double getBoostDuration() {
+        return boostDuration;
     }
 }

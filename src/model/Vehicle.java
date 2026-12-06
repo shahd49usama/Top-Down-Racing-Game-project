@@ -9,7 +9,7 @@ package model;
  * @author DELL
  */
 public abstract class Vehicle {
-   
+
     private String name;
     private double x;
     private double y;
@@ -34,8 +34,18 @@ public abstract class Vehicle {
         this.controlLossTimer = 0.0;
     }
 
+    private double getEffectiveMaxSpeed() {
+        if (isBoosted()) {
+            return maxSpeed * 1.4;
+        }
+        if (!hasControl()) {
+            return maxSpeed * 0.55;
+        }
+        return maxSpeed;
+    }
+
     public void accelerate(double dt) {
-        double currentMax = isBoosted() ? maxSpeed * 1.4 : maxSpeed;
+        double currentMax = getEffectiveMaxSpeed();
         speed += acceleration * dt;
         if (speed > currentMax) {
             speed = currentMax;
@@ -60,21 +70,19 @@ public abstract class Vehicle {
     }
 
     public void steerLeft(double dt) {
-        if (Math.abs(speed) < 5.0) {
+        if (!hasControl() || Math.abs(speed) < 5.0) {
             return;
         }
-        double effectiveHandling = hasControl() ? handling : handling * 0.45;
         double direction = (speed >= 0) ? -1.0 : 1.0;
-        angle = (angle + direction * effectiveHandling * dt) % 360.0;
+        angle = (angle + direction * handling * dt) % 360.0;
     }
 
     public void steerRight(double dt) {
-        if (Math.abs(speed) < 5.0) {
+        if (!hasControl() || Math.abs(speed) < 5.0) {
             return;
         }
-        double effectiveHandling = hasControl() ? handling : handling * 0.45;
         double direction = (speed >= 0) ? 1.0 : -1.0;
-        angle = (angle + direction * effectiveHandling * dt) % 360.0;
+        angle = (angle + direction * handling * dt) % 360.0;
     }
 
     public void update(double dt) {
@@ -84,14 +92,11 @@ public abstract class Vehicle {
 
         if (controlLossTimer > 0) {
             controlLossTimer = Math.max(0.0, controlLossTimer - dt);
-            if (Math.abs(speed) > 10.0) {
-                angle = (angle + Math.sin(controlLossTimer * 24.0) * 140.0 * dt) % 360.0;
-            }
         }
 
-        double currentMax = isBoosted() ? maxSpeed * 1.4 : maxSpeed;
+        double currentMax = getEffectiveMaxSpeed();
         if (speed > currentMax) {
-            speed = Math.max(currentMax, speed - acceleration * 1.5 * dt);
+            speed = Math.max(currentMax, speed - acceleration * 2.5 * dt);
         }
 
         double radians = Math.toRadians(angle);
@@ -100,11 +105,13 @@ public abstract class Vehicle {
     }
 
     public void activateBoost(double duration) {
+        this.controlLossTimer = 0.0;
         this.boostTimer = Math.max(this.boostTimer, duration);
         this.speed = Math.min(maxSpeed * 1.4, this.speed + acceleration * 0.35);
     }
 
     public void loseControl(double duration) {
+        this.boostTimer = 0.0;
         this.controlLossTimer = Math.max(this.controlLossTimer, duration);
     }
 

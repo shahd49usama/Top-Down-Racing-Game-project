@@ -4,208 +4,314 @@
  */
 package view;
 
-/**
- *
- * @author shahd
- */
-    
-
-import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-
-import model.Player;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import model.GameManager;
+import model.Player;
+import model.Vehicle;
 
 public class HUD {
 
-    private VBox root;
+    private final BorderPane root;
 
-    private Label playerOneName;
-    private Label playerOneVehicle;
-    private Label playerOneLap;
-    private Label playerOneSpeed;
+    private final Label playerOneName;
+    private final Label playerOneVehicle;
+    private final Label playerOneLap;
+    private final Label playerOneSpeed;
+    private final ProgressBar playerOneSpeedBar;
 
-    private Label playerTwoName;
-    private Label playerTwoVehicle;
-    private Label playerTwoLap;
-    private Label playerTwoSpeed;
+    private final Label playerTwoName;
+    private final Label playerTwoVehicle;
+    private final Label playerTwoLap;
+    private final Label playerTwoSpeed;
+    private final ProgressBar playerTwoSpeedBar;
 
-    private Label raceTimer;
-    private Label countdownLabel;
+    private final Label raceTimer;
+    private final Label statusLabel;
 
-    // Constructor
     public HUD() {
+        root = new BorderPane();
+        root.setPrefWidth(1252.0);
+        root.setPickOnBounds(false);
 
-        root = new VBox(10);
-        root.setPadding(new Insets(15));
-        root.setAlignment(Pos.CENTER);
+        playerOneName = new Label("PLAYER 1");
+        playerOneVehicle = new Label("SportsCar");
+        playerOneLap = new Label("0 / 3");
+        playerOneSpeed = new Label("0");
+        playerOneSpeedBar = createSpeedBar("#00e5ff");
 
-        root.setStyle(
-            "-fx-background-color: rgba(0,0,0,0.8);" +
-            "-fx-background-radius: 12;"
-        );
-
-        // Player 1 information
-        playerOneName = new Label("Player 1");
-        playerOneVehicle = new Label("Vehicle: -");
-        playerOneLap = new Label("Lap: 0");
-        playerOneSpeed = new Label("Speed: 0");
-
-        // Player 2 information
-        playerTwoName = new Label("Player 2");
-        playerTwoVehicle = new Label("Vehicle: -");
-        playerTwoLap = new Label("Lap: 0");
-        playerTwoSpeed = new Label("Speed: 0");
-
-        // Race information
-        raceTimer = new Label("Time: 00:00");
-        countdownLabel = new Label("Get Ready!");
-
-        // Style labels
-        playerOneName.setStyle("-fx-text-fill: #4da6ff; -fx-font-size: 16px; -fx-font-weight: bold;");
-        playerTwoName.setStyle("-fx-text-fill: #4da6ff; -fx-font-size: 16px; -fx-font-weight: bold;");
-
-        playerOneVehicle.setStyle("-fx-text-fill: white;");
-        playerOneLap.setStyle("-fx-text-fill: white;");
-        playerOneSpeed.setStyle("-fx-text-fill: white;");
-
-        playerTwoVehicle.setStyle("-fx-text-fill: white;");
-        playerTwoLap.setStyle("-fx-text-fill: white;");
-        playerTwoSpeed.setStyle("-fx-text-fill: white;");
-
-        raceTimer.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;");
-        countdownLabel.setStyle("-fx-text-fill: orange; -fx-font-size: 20px; -fx-font-weight: bold;");
-
-        // Player 1 box
-        VBox playerOneBox = new VBox(5);
-        playerOneBox.getChildren().addAll(
+        VBox p1Card = buildPlayerCard(
             playerOneName,
             playerOneVehicle,
             playerOneLap,
-            playerOneSpeed
+            playerOneSpeedBar,
+            playerOneSpeed,
+            "#00e5ff",
+            true
         );
 
-        // Player 2 box
-        VBox playerTwoBox = new VBox(5);
-        playerTwoBox.getChildren().addAll(
+        playerTwoName = new Label("PLAYER 2");
+        playerTwoVehicle = new Label("Truck");
+        playerTwoLap = new Label("0 / 3");
+        playerTwoSpeed = new Label("0");
+        playerTwoSpeedBar = createSpeedBar("#76ff03");
+
+        VBox p2Card = buildPlayerCard(
             playerTwoName,
             playerTwoVehicle,
             playerTwoLap,
-            playerTwoSpeed
+            playerTwoSpeedBar,
+            playerTwoSpeed,
+            "#76ff03",
+            false
         );
 
-        // Put both players side by side
-        HBox playersBox = new HBox(40);
-        playersBox.setAlignment(Pos.CENTER);
+        raceTimer = new Label("00:00");
+        statusLabel = new Label("GET READY");
+        VBox centerCapsule = buildCenterCapsule();
 
-        playersBox.getChildren().addAll(
-            playerOneBox,
-            playerTwoBox
-        );
+        root.setLeft(p1Card);
+        root.setCenter(centerCapsule);
+        root.setRight(p2Card);
 
-        // Add everything to the main HUD
-        root.getChildren().addAll(
-            playersBox,
-            raceTimer,
-            countdownLabel
-        );
+        BorderPane.setAlignment(p1Card, Pos.TOP_LEFT);
+        BorderPane.setAlignment(centerCapsule, Pos.TOP_CENTER);
+        BorderPane.setAlignment(p2Card, Pos.TOP_RIGHT);
     }
 
-    // Return the HUD to be displayed on the screen
+    private VBox buildPlayerCard(
+        Label nameLabel,
+        Label vehicleLabel,
+        Label lapValueLabel,
+        ProgressBar speedBar,
+        Label speedValueLabel,
+        String accentHex,
+        boolean leftPlayer
+    ) {
+        nameLabel.setStyle(
+            "-fx-text-fill: " + accentHex + ";" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-letter-spacing: 1px;"
+        );
+
+        vehicleLabel.setStyle(
+            "-fx-background-color: rgba(255, 255, 255, 0.08);" +
+            "-fx-text-fill: #eceff1;" +
+            "-fx-font-size: 10px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-padding: 2 7 2 7;" +
+            "-fx-background-radius: 6;"
+        );
+
+        Region topSpacer = new Region();
+        HBox.setHgrow(topSpacer, Priority.ALWAYS);
+
+        HBox headerRow = leftPlayer
+            ? new HBox(6, nameLabel, topSpacer, vehicleLabel)
+            : new HBox(6, vehicleLabel, topSpacer, nameLabel);
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label lapTitle = new Label("LAPS");
+        lapTitle.setStyle(
+            "-fx-text-fill: #90a4ae;" +
+            "-fx-font-size: 10px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-letter-spacing: 1px;"
+        );
+
+        lapValueLabel.setStyle(
+            "-fx-text-fill: #ffd54f;" +
+            "-fx-font-size: 14px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        Region lapSpacer = new Region();
+        HBox.setHgrow(lapSpacer, Priority.ALWAYS);
+
+        HBox lapRow = leftPlayer
+            ? new HBox(6, lapTitle, lapSpacer, lapValueLabel)
+            : new HBox(6, lapValueLabel, lapSpacer, lapTitle);
+        lapRow.setAlignment(Pos.CENTER_LEFT);
+
+        Label speedTitle = new Label("SPD");
+        speedTitle.setStyle(
+            "-fx-text-fill: #90a4ae;" +
+            "-fx-font-size: 10px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        speedValueLabel.setPrefWidth(34);
+        speedValueLabel.setAlignment(leftPlayer ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        speedValueLabel.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 11px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        HBox speedRow = leftPlayer
+            ? new HBox(6, speedTitle, speedBar, speedValueLabel)
+            : new HBox(6, speedValueLabel, speedBar, speedTitle);
+        speedRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox card = new VBox(4, headerRow, lapRow, speedRow);
+        card.setPrefWidth(218);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        card.setPadding(new Insets(7, 13, 7, 13));
+        card.setStyle(
+            "-fx-background-color: rgba(12, 18, 30, 0.88);" +
+            "-fx-background-radius: 13;" +
+            "-fx-border-color: " + accentHex + ";" +
+            "-fx-border-radius: 13;" +
+            "-fx-border-width: 1.5;"
+        );
+
+        DropShadow shadow = new DropShadow();
+        shadow.setColor(Color.web(accentHex, 0.32));
+        shadow.setRadius(14);
+        card.setEffect(shadow);
+
+        return card;
+    }
+
+    private VBox buildCenterCapsule() {
+        Label timeHeader = new Label("RACE TIME");
+        timeHeader.setStyle(
+            "-fx-text-fill: #ffd54f;" +
+            "-fx-font-size: 9px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-letter-spacing: 1.5px;"
+        );
+
+        raceTimer.setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 20px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        statusLabel.setStyle(
+            "-fx-text-fill: #00e5ff;" +
+            "-fx-font-size: 10px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-letter-spacing: 1px;"
+        );
+
+        VBox capsule = new VBox(1, timeHeader, raceTimer, statusLabel);
+        capsule.setAlignment(Pos.CENTER);
+        capsule.setPrefWidth(148);
+        capsule.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        capsule.setPadding(new Insets(6, 18, 6, 18));
+        capsule.setStyle(
+            "-fx-background-color: rgba(12, 18, 30, 0.90);" +
+            "-fx-background-radius: 14;" +
+            "-fx-border-color: rgba(255, 213, 79, 0.75);" +
+            "-fx-border-radius: 14;" +
+            "-fx-border-width: 1.5;"
+        );
+
+        DropShadow shadow = new DropShadow();
+        shadow.setColor(Color.web("#000000", 0.55));
+        shadow.setRadius(12);
+        capsule.setEffect(shadow);
+
+        return capsule;
+    }
+
+    private ProgressBar createSpeedBar(String accentHex) {
+        ProgressBar bar = new ProgressBar(0.0);
+        bar.setPrefWidth(108);
+        bar.setPrefHeight(7);
+        bar.setStyle(
+            "-fx-accent: " + accentHex + ";" +
+            "-fx-control-inner-background: #1e283b;" +
+            "-fx-background-radius: 4;"
+        );
+        return bar;
+    }
+
     public Node getNode() {
         return root;
     }
 
-    // Update HUD information during the race
     public void update(GameManager gameManager) {
-
         if (gameManager == null) {
             return;
         }
 
-        Player p1 = gameManager.getPlayerOne();
-        Player p2 = gameManager.getPlayerTwo();
-
-        // Update Player 1
+        int totalLaps = gameManager.getTotalLaps();
         updatePlayerInfo(
-            p1,
+            gameManager.getPlayerOne(),
+            totalLaps,
             playerOneName,
             playerOneVehicle,
             playerOneLap,
+            playerOneSpeedBar,
             playerOneSpeed
         );
 
-        // Update Player 2
         updatePlayerInfo(
-            p2,
+            gameManager.getPlayerTwo(),
+            totalLaps,
             playerTwoName,
             playerTwoVehicle,
             playerTwoLap,
+            playerTwoSpeedBar,
             playerTwoSpeed
         );
 
-        // Update race timer
         int totalSeconds = (int) gameManager.getElapsedTime();
-
         int minutes = totalSeconds / 60;
         int seconds = totalSeconds % 60;
+        raceTimer.setText(String.format("%02d:%02d", minutes, seconds));
 
-        raceTimer.setText(
-            String.format("Time: %02d:%02d", minutes, seconds)
-        );
-
-        // Update countdown
-        if (!gameManager.isRaceStarted()) {
-
-            int remaining = (int) Math.ceil(
-                gameManager.getCountdownRemaining()
-            );
-
-            if (remaining > 0) {
-                countdownLabel.setText(
-                    "Starting in: " + remaining
-                );
-            } else {
-                countdownLabel.setText("Get Ready!");
-            }
-
+        if (gameManager.isRaceFinished()) {
+            statusLabel.setText("FINISHED");
+            statusLabel.setStyle("-fx-text-fill: #ffd54f; -fx-font-size: 10px; -fx-font-weight: bold;");
+        } else if (!gameManager.isRaceStarted()) {
+            int remaining = (int) Math.ceil(gameManager.getCountdownRemaining());
+            statusLabel.setText(remaining > 0 ? "STARTS IN " + remaining : "GET READY");
+            statusLabel.setStyle("-fx-text-fill: #ff9100; -fx-font-size: 10px; -fx-font-weight: bold;");
         } else {
-            countdownLabel.setText("GO!");
+            statusLabel.setText("● LIVE RACE");
+            statusLabel.setStyle("-fx-text-fill: #76ff03; -fx-font-size: 10px; -fx-font-weight: bold;");
         }
     }
 
-    // Update one player's information
     private void updatePlayerInfo(
         Player player,
+        int totalLaps,
         Label nameLabel,
         Label vehicleLabel,
         Label lapLabel,
+        ProgressBar speedBar,
         Label speedLabel
     ) {
-
         if (player == null || player.getVehicle() == null) {
             return;
         }
 
-        nameLabel.setText(player.getName());
+        Vehicle v = player.getVehicle();
+        int completedLaps = player.isFinished()
+                ? totalLaps
+                : Math.max(0, player.getCurrentLap() - 1);
 
-        vehicleLabel.setText(
-            "Vehicle: " + player.getVehicle().getName()
-        );
+        nameLabel.setText(player.getName().toUpperCase());
+        vehicleLabel.setText(v.getName());
+        lapLabel.setText(completedLaps + " / " + totalLaps);
 
-        lapLabel.setText(
-            "Lap: " + player.getCurrentLap()
-        );
-
-        speedLabel.setText(
-            "Speed: " + String.format("%.1f", player.getVehicle().getSpeed())
-        );
+        double absSpeed = Math.abs(v.getSpeed());
+        double ratio = (v.getMaxSpeed() > 0) ? Math.min(1.0, absSpeed / v.getMaxSpeed()) : 0.0;
+        speedBar.setProgress(ratio);
+        speedLabel.setText(String.format("%.0f", absSpeed));
     }
 }
-
-    
-

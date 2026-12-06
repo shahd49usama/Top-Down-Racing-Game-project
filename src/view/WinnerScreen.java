@@ -4,25 +4,30 @@
  */
 package view;
 
-/**
- *
- * @author shahd
- */
-
-
-import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.control.Button;
-import javafx.scene.layout.VBox;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.util.Duration;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.SourceDataLine;
 import model.Player;
 
 public class WinnerScreen {
 
     private VBox root;
 
+    private Label badgeLabel;
     private Label titleLabel;
     private Label winnerLabel;
     private Label finishTimeLabel;
@@ -33,111 +38,209 @@ public class WinnerScreen {
     private Runnable onRestart;
     private Runnable onBackToMenu;
 
-    // Constructor
     public WinnerScreen(Runnable onRestart, Runnable onBackToMenu) {
-
         this.onRestart = onRestart;
         this.onBackToMenu = onBackToMenu;
 
-        root = new VBox(20);
-        root.setPadding(new Insets(30));
+        root = new VBox(18);
+        root.setPadding(new Insets(32, 46, 32, 46));
         root.setAlignment(Pos.CENTER);
 
         root.setStyle(
-            "-fx-background-color: rgba(0,0,0,0.9);" +
-            "-fx-background-radius: 15;"
+            "-fx-background-color: rgba(15, 20, 30, 0.94);" +
+            "-fx-background-radius: 18;" +
+            "-fx-border-color: #ffd54f;" +
+            "-fx-border-width: 2.5;" +
+            "-fx-border-radius: 18;"
         );
 
-        // Winner title
+        DropShadow glow = new DropShadow();
+        glow.setColor(Color.web("#ffca28", 0.65));
+        glow.setRadius(28);
+        root.setEffect(glow);
+
+        badgeLabel = new Label("★ CHAMPION ★");
+        badgeLabel.setStyle(
+            "-fx-text-fill: #00e5ff;" +
+            "-fx-font-size: 15px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-letter-spacing: 2px;"
+        );
+
         titleLabel = new Label("RACE FINISHED!");
         titleLabel.setStyle(
-            "-fx-text-fill: gold;" +
-            "-fx-font-size: 28px;" +
+            "-fx-text-fill: #ffd54f;" +
+            "-fx-font-size: 32px;" +
             "-fx-font-weight: bold;"
         );
 
-        // Winner information
         winnerLabel = new Label("Winner: ");
         winnerLabel.setStyle(
             "-fx-text-fill: white;" +
-            "-fx-font-size: 22px;" +
+            "-fx-font-size: 24px;" +
             "-fx-font-weight: bold;"
         );
 
         finishTimeLabel = new Label("Finish Time: 00:00");
         finishTimeLabel.setStyle(
-            "-fx-text-fill: white;" +
+            "-fx-text-fill: #b0bec5;" +
             "-fx-font-size: 18px;"
         );
 
-        // Restart button
         restartButton = new Button("Restart");
-        restartButton.setPrefWidth(150);
+        restartButton.setPrefWidth(155);
+        restartButton.setPrefHeight(40);
         restartButton.setStyle(
-            "-fx-background-color: #28a745;" +
+            "-fx-background-color: #00c853;" +
             "-fx-text-fill: white;" +
-            "-fx-font-size: 16px;"
+            "-fx-font-size: 16px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-background-radius: 10;" +
+            "-fx-cursor: hand;"
         );
 
-        // Back to Menu button
         backToMenuButton = new Button("Back to Menu");
-        backToMenuButton.setPrefWidth(150);
+        backToMenuButton.setPrefWidth(155);
+        backToMenuButton.setPrefHeight(40);
         backToMenuButton.setStyle(
-            "-fx-background-color: #007bff;" +
+            "-fx-background-color: #2979ff;" +
             "-fx-text-fill: white;" +
-            "-fx-font-size: 16px;"
+            "-fx-font-size: 16px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-background-radius: 10;" +
+            "-fx-cursor: hand;"
         );
 
-        // Restart action
         restartButton.setOnAction(e -> {
             if (this.onRestart != null) {
                 this.onRestart.run();
             }
         });
 
-        // Back to Menu action
         backToMenuButton.setOnAction(e -> {
             if (this.onBackToMenu != null) {
                 this.onBackToMenu.run();
             }
         });
 
-        // Add all elements to the screen
+        HBox buttonsBox = new HBox(16, restartButton, backToMenuButton);
+        buttonsBox.setAlignment(Pos.CENTER);
+
         root.getChildren().addAll(
+            badgeLabel,
             titleLabel,
             winnerLabel,
             finishTimeLabel,
-            restartButton,
-            backToMenuButton
+            buttonsBox
         );
     }
 
-    // Return the winner screen
     public Node getNode() {
         return root;
     }
 
-    // Display winner information
     public void showWinner(Player winner) {
-
         if (winner == null) {
             winnerLabel.setText("Winner: Not Available");
             finishTimeLabel.setText("Finish Time: --:--");
-            return;
+        } else {
+            winnerLabel.setText(winner.getName() + " Wins!");
+
+            int totalSeconds = (int) winner.getFinishTime();
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+
+            finishTimeLabel.setText(
+                String.format("Finish Time: %02d:%02d", minutes, seconds)
+            );
         }
 
-        winnerLabel.setText(
-            "Winner: " + winner.getName()
-        );
+        playPopInAnimation();
+        playVictoryFanfare();
+    }
 
-        int totalSeconds = (int) winner.getFinishTime();
+    private void playPopInAnimation() {
+        root.setScaleX(0.65);
+        root.setScaleY(0.65);
+        root.setOpacity(0.0);
 
-        int minutes = totalSeconds / 60;
-        int seconds = totalSeconds % 60;
+        ScaleTransition scale = new ScaleTransition(Duration.millis(420), root);
+        scale.setFromX(0.65);
+        scale.setFromY(0.65);
+        scale.setToX(1.0);
+        scale.setToY(1.0);
+        scale.setInterpolator(Interpolator.EASE_OUT);
 
-        finishTimeLabel.setText(
-            String.format("Finish Time: %02d:%02d", minutes, seconds)
-        );
+        FadeTransition fade = new FadeTransition(Duration.millis(320), root);
+        fade.setFromValue(0.0);
+        fade.setToValue(1.0);
+
+        new ParallelTransition(scale, fade).play();
+    }
+
+    private void playVictoryFanfare() {
+        Thread audioThread = new Thread(() -> {
+            try {
+                float sampleRate = 44100f;
+                AudioFormat format = new AudioFormat(sampleRate, 16, 1, true, false);
+                try (SourceDataLine line = AudioSystem.getSourceDataLine(format)) {
+                    line.open(format);
+                    line.start();
+
+                    writeChord(line, 90, sampleRate, 261.63, 523.25);
+                    writeChord(line, 90, sampleRate, 261.63, 523.25);
+                    writeChord(line, 90, sampleRate, 261.63, 523.25);
+                    writeChord(line, 230, sampleRate, 207.65, 311.13, 415.30);
+                    writeChord(line, 230, sampleRate, 233.08, 349.23, 466.16);
+                    writeChord(line, 160, sampleRate, 130.81, 329.63, 392.00, 523.25);
+                    writeChord(line, 110, sampleRate, 196.00, 293.66, 493.88);
+                    writeChord(line, 680, sampleRate, 130.81, 261.63, 329.63, 392.00, 523.25);
+
+                    line.drain();
+                }
+            } catch (Exception ignored) {
+            }
+        });
+        audioThread.setDaemon(true);
+        audioThread.start();
+    }
+
+    private void writeChord(SourceDataLine line, int durationMs, float sampleRate, double... freqs) {
+        int numSamples = (int) ((durationMs / 1000.0) * sampleRate);
+        byte[] buffer = new byte[numSamples * 2];
+        int attackSamples = (int) (0.018 * sampleRate);
+        int releaseSamples = (int) (0.045 * sampleRate);
+        double norm = (freqs.length > 0) ? Math.sqrt(freqs.length) : 1.0;
+
+        for (int i = 0; i < numSamples; i++) {
+            short sample = 0;
+            if (freqs.length > 0) {
+                double t = i / sampleRate;
+                double env = 1.0 - (0.25 * i / numSamples);
+                if (i < attackSamples) {
+                    env *= (double) i / attackSamples;
+                } else if (i > numSamples - releaseSamples) {
+                    env *= (double) (numSamples - i) / releaseSamples;
+                }
+
+                double sum = 0.0;
+                for (double freq : freqs) {
+                    if (freq > 0.0) {
+                        double w = 2.0 * Math.PI * freq * t;
+                        sum += 0.55 * Math.sin(w)
+                             + 0.25 * Math.sin(2.0 * w)
+                             + 0.12 * Math.sin(3.0 * w)
+                             + 0.08 * Math.sin(4.0 * w);
+                    }
+                }
+
+                double wave = (sum / norm) * env;
+                sample = (short) Math.max(-32767, Math.min(32767, wave * 15500));
+            }
+            buffer[2 * i] = (byte) (sample & 0xFF);
+            buffer[2 * i + 1] = (byte) ((sample >> 8) & 0xFF);
+        }
+
+        line.write(buffer, 0, buffer.length);
     }
 }
-
