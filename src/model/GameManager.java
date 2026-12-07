@@ -11,6 +11,7 @@ public class GameManager {
 
     public static final double COUNTDOWN_SECONDS = 3.0;
     public static final double ROAD_HALF_WIDTH = 60.0;
+    private static final double OBSTACLE_RADIUS = 24.0;
     private static final double WALL_BOUNCE_SPEED_FACTOR = 0.85;
     private static final double VEHICLE_HALF_SIZE = 16.0;
     private static final double VEHICLE_COLLISION_RADIUS = 17.0;
@@ -137,10 +138,10 @@ public class GameManager {
         defaultTrack.addTrackObject(new Boost(680.0, 620.0, 22.0, 2.0));
         defaultTrack.addTrackObject(new OilSpill(1196.0, 325.0, 26.0, 1.0));
         defaultTrack.addTrackObject(new Boost(1010.0, 150.0, 22.0, 2.0));
-        defaultTrack.addTrackObject(new Obstacle(773.0, 318.0, 30.0));
+        defaultTrack.addTrackObject(new Obstacle(773.0, 318.0, OBSTACLE_RADIUS));
         defaultTrack.addTrackObject(new OilSpill(493.0, 327.0, 26.0, 1.0));
         defaultTrack.addTrackObject(new Boost(260.0, 155.0, 22.0, 2.0));
-        defaultTrack.addTrackObject(new Obstacle(109.0, 443.0, 30.0));
+        defaultTrack.addTrackObject(new Obstacle(109.0, 443.0, OBSTACLE_RADIUS));
         return defaultTrack;
     }
 

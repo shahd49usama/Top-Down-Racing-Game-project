@@ -16,6 +16,6 @@ public class Bike extends Vehicle {
 
     @Override
     public void onCollision() {
-        setSpeed(getSpeed() * 0.35);
+        setSpeed(0.0);
     }
 }

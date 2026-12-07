@@ -16,6 +16,6 @@ public class Truck extends Vehicle {
 
     @Override
     public void onCollision() {
-        setSpeed(getSpeed() * 0.80);
+        setSpeed(0.0);
     }
 }

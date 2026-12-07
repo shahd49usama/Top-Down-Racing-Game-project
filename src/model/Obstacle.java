@@ -21,20 +21,27 @@ public class Obstacle extends TrackObject {
             return;
         }
 
-        v.onCollision();
-
         double dx = v.getX() - x;
         double dy = v.getY() - y;
         double distance = Math.hypot(dx, dy);
-        double minDistance = radius + 18.0;
+        double minDistance = radius + VEHICLE_COLLISION_RADIUS;
 
-        if (distance == 0) {
-            double rad = Math.toRadians(v.getAngle());
-            v.setPosition(x - Math.cos(rad) * minDistance, y - Math.sin(rad) * minDistance);
-        } else if (distance < minDistance) {
-            double nx = dx / distance;
-            double ny = dy / distance;
-            v.setPosition(x + nx * minDistance, y + ny * minDistance);
+        if (distance < minDistance) {
+            if (v.getSpeed() == 0.0 && distance > 0.0) {
+                v.setPosition(x + dx / distance * minDistance, y + dy / distance * minDistance);
+            } else {
+                // Back up along the incoming path so holding the throttle cannot push the vehicle sideways.
+                double angle = Math.toRadians(v.getAngle());
+                double direction = Math.copySign(1.0, v.getSpeed());
+                double ux = Math.cos(angle) * direction;
+                double uy = Math.sin(angle) * direction;
+                double along = dx * ux + dy * uy;
+                double across = dx * uy - dy * ux;
+                double entry = -Math.sqrt(Math.max(0.0, minDistance * minDistance - across * across));
+                double rewind = along - entry;
+                v.setPosition(v.getX() - ux * rewind, v.getY() - uy * rewind);
+            }
         }
+        v.onCollision();
     }
 }

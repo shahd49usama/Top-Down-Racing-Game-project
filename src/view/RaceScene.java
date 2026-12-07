@@ -1169,7 +1169,7 @@ public class RaceScene {
                 gc.translate(x, y);
                 gc.rotate(angle + 90.0);
 
-                double halfW = r + 7.0;
+                double halfW = r;
                 gc.setFill(Color.rgb(0, 0, 0, 0.22));
                 gc.fillOval(-halfW - 6.0, -11.0, (halfW + 6.0) * 2.0, 22.0);
                 gc.setFill(new LinearGradient(0, -9, 0, 9, false, CycleMethod.NO_CYCLE,
@@ -1182,7 +1182,7 @@ public class RaceScene {
                 gc.strokeRoundRect(-halfW, -7.0, halfW * 2.0, 14.0, 6.0, 6.0);
 
                 gc.setFill(Color.web("#eef2f7"));
-                for (double sx = -halfW + 4.0; sx <= halfW - 11.0; sx += 18.0) {
+                for (double sx = -halfW + 4.0; sx <= halfW - 18.0; sx += 18.0) {
                     gc.fillPolygon(
                             new double[]{sx, sx + 10.0, sx + 18.0, sx + 8.0},
                             new double[]{7.0, 7.0, -7.0, -7.0},

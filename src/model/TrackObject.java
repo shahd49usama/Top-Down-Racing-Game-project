@@ -15,7 +15,7 @@ public abstract class TrackObject implements Collidable {
     protected double radius;
     protected boolean active;
 
-    private static final double VEHICLE_COLLISION_RADIUS = 18.0;
+    protected static final double VEHICLE_COLLISION_RADIUS = 18.0;
 
     public TrackObject(double x, double y, double radius) {
         this.x = x;
