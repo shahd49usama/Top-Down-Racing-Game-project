@@ -11,6 +11,14 @@ import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.Stop;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
@@ -28,6 +36,7 @@ public class WinnerScreen {
     private VBox root;
 
     private Label badgeLabel;
+    private final Canvas podium = new Canvas(300,132);
     private Label titleLabel;
     private Label winnerLabel;
     private Label finishTimeLabel;
@@ -47,7 +56,7 @@ public class WinnerScreen {
         root.setAlignment(Pos.CENTER);
 
         root.setStyle(
-            "-fx-background-color: rgba(12, 17, 28, 0.95);" +
+            "-fx-background-color: linear-gradient(to bottom, #253340, #101820);" +
             "-fx-background-radius: 18;" +
             "-fx-border-color: linear-gradient(to right, #0d47a1, #ff1744);" +
             "-fx-border-width: 2.5;" +
@@ -56,12 +65,12 @@ public class WinnerScreen {
 
         DropShadow glow = new DropShadow();
         glow.setColor(Color.web("#0d47a1", 0.85));
-        glow.setRadius(28);
+        glow.setRadius(12);
         root.setEffect(glow);
 
-        badgeLabel = new Label("★ CHAMPION ★");
+        badgeLabel = new Label("CHAMPIONSHIP  /  RESULTS");
         badgeLabel.setStyle(
-            "-fx-text-fill: #2563eb;" +
+            "-fx-text-fill: #e7c16d;" +
             "-fx-font-size: 15px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 2px;"
@@ -69,7 +78,7 @@ public class WinnerScreen {
 
         titleLabel = new Label("RACE FINISHED!");
         titleLabel.setStyle(
-            "-fx-text-fill: #ff5252;" +
+            "-fx-text-fill: #f1f4f7;" +
             "-fx-font-size: 32px;" +
             "-fx-font-weight: bold;"
         );
@@ -91,7 +100,7 @@ public class WinnerScreen {
         restartButton.setPrefWidth(155);
         restartButton.setPrefHeight(40);
         restartButton.setStyle(
-            "-fx-background-color: #ff1744;" +
+            "-fx-background-color: #a62d3d;" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 16px;" +
             "-fx-font-weight: bold;" +
@@ -103,7 +112,7 @@ public class WinnerScreen {
         backToMenuButton.setPrefWidth(155);
         backToMenuButton.setPrefHeight(40);
         backToMenuButton.setStyle(
-            "-fx-background-color: #0d47a1;" +
+            "-fx-background-color: #245989;" +
             "-fx-text-fill: white;" +
             "-fx-font-size: 16px;" +
             "-fx-font-weight: bold;" +
@@ -129,6 +138,7 @@ public class WinnerScreen {
         root.getChildren().addAll(
             badgeLabel,
             titleLabel,
+            podium,
             winnerLabel,
             finishTimeLabel,
             buttonsBox
@@ -155,8 +165,21 @@ public class WinnerScreen {
             );
         }
 
+        drawPodium(winner);
         playPopInAnimation();
         playVictoryFanfare();
+    }
+
+    private void drawPodium(Player winner) {
+        GraphicsContext g=podium.getGraphicsContext2D();g.clearRect(0,0,300,132);
+        g.setFill(new LinearGradient(0,0,0,1,true,CycleMethod.NO_CYCLE,new Stop(0,Color.web("#d9c27e")),new Stop(1,Color.web("#8a662e"))));
+        g.fillRoundRect(102,88,96,42,5,5);
+        g.setFill(Color.web("#485764"));g.fillRoundRect(15,105,82,25,4,4);g.fillRoundRect(203,114,82,16,4,4);
+        g.setFill(Color.web("#e3b858"));g.fillOval(120,11,60,55);g.fillRect(144,54,12,24);g.fillRoundRect(128,76,44,9,4,4);
+        g.setStroke(Color.web("#e3b858"));g.setLineWidth(5);g.strokeOval(105,17,34,30);g.strokeOval(161,17,34,30);
+        g.setFill(Color.web("#fff4bf"));g.fillOval(130,18,12,27);
+        g.setFill(Color.web("#15202a"));g.setTextAlign(TextAlignment.CENTER);g.setFont(Font.font("System",FontWeight.BOLD,24));g.fillText("1",150,117);
+        if(winner!=null && winner.getVehicle()!=null){g.save();g.translate(150,88);g.scale(.85,.85);model.Vehicle v=winner.getVehicle();String kind=v instanceof model.Bike?"bike":v instanceof model.Truck?"truck":"car";RacingArt.vehicle(g,kind,Color.web("#1766be"),false,v);g.restore();}
     }
 
     private void playPopInAnimation() {
