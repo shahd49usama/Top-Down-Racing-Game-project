@@ -1,107 +1,115 @@
 # 🏎️ Top-Down Racing Game
 
-A 2D multiplayer racing game developed using **Java and JavaFX**, applying Object-Oriented Programming (OOP) concepts through an interactive two-player racing experience.
+A local two-player racing game built with **Java and JavaFX**. Two drivers share one keyboard and compete on a closed night circuit.
 
 ## 📌 Project Overview
 
-Top-Down Racing Game is a two-player racing game where players compete against each other on a shared closed racing circuit.
+Choose **Quick Race** to start with the current settings or **Enter Garage** to compare vehicles, preview liveries, and select the number of laps.
 
-Each player selects a vehicle with different performance characteristics, including maximum speed, acceleration, and handling.
-
-Players must navigate the track, pass checkpoints in the correct order, avoid obstacles, and collect speed boosts to complete the required number of laps before their opponent.
-
-The first player to complete all required laps wins the race.
+Each driver must pass four checkpoints in order and then cross the finish line. A shortcut that skips a checkpoint earns no lap credit. The first driver to complete all required laps wins.
 
 ## 🎯 Project Objectives
 
-- Apply Object-Oriented Programming principles in a practical project.
-- Develop an interactive graphical application using JavaFX.
-- Implement a real-time two-player racing experience.
-- Practice inheritance, abstraction, encapsulation, and polymorphism.
-- Implement basic 2D movement, animation, and collision detection.
-- Maintain clean separation between pure game logic (`model`) and JavaFX presentation (`view` and `app`).
+- Apply abstraction, inheritance, encapsulation, and polymorphism to a playable Java application.
+- Process both players’ keyboard inputs in the same frame.
+- Model vehicle movement, track boundaries, collisions, and temporary effects.
+- Use JavaFX to render the circuit, animate vehicles, and display live race information.
+- Keep race rules in `model` and presentation, input, and navigation in `view` and `app`.
 
 ## 🎮 Game Features
 
-### 1. Vehicle Selection (`MenuScene`)
+### 1. Vehicle Selection (`MenuScene` & `VehicleSkin`)
 
-- Two players can independently select their vehicles (`SportsCar`, `Truck`, `Bike`).
-- Multiple vehicle types with different performance characteristics.
-- Players can choose the required number of laps (`1` to `5` laps).
-- Vehicle statistics are displayed before starting the race.
+- Each player has a separate garage panel with a vehicle preview and performance statistics.
+- The garage offers **16 liveries** across three vehicle classes. Each livery changes the appearance of its vehicle while retaining that class’s driving characteristics.
+- Players can select **1 to 5 laps**. The default is **3 laps**.
+- On a fresh menu, **Quick Race** pairs an Arctic Blue GT with a Red Race Truck.
 
 ### 2. Racing System (`RaceScene` & `GameManager`)
 
-- Two players compete simultaneously on the same track.
-- Each player has independent keyboard controls (`WASD` and `Arrow` keys).
-- Gradual acceleration, braking, reversing, friction, and steering.
-- A `3-2-1-GO` countdown managed by `GameManager` before vehicles can move.
+- A three-second countdown ends with **GO!** and enables driving controls.
+- `RaceScene` uses a JavaFX `AnimationTimer` to process input, update the simulation, and draw each frame.
+- Vehicles accelerate, brake, reverse, and steer. Releasing both acceleration and braking keys applies friction.
+- When vehicles touch, `GameManager` separates them. If they are moving toward each other, it adjusts their speeds based on relative motion and mass.
 
 ### 3. Racing Track (`Track` & `Checkpoint`)
 
-- A closed racing circuit with inner and outer boundary detection.
-- Ordered checkpoints placed around the track.
-- Checkpoints must be passed sequentially (`0 -> 1 -> 2 -> ...`) before counting a lap.
-- Off-track movement affects vehicle speed and handling.
+- The default circuit has two starting positions, four ordered checkpoints, and a separate finish line.
+- A valid lap follows **0 → 1 → 2 → 3 → Finish**. Each player tracks their own next checkpoint.
+- `Track` validates the layout against the rectangular play area. `GameManager` uses the circuit’s centerline to keep vehicles within the road boundaries.
+- Each time a vehicle crosses a road boundary, the game moves it back inside the permitted area and reduces its speed by 15%.
 
 ### 4. Vehicles (`Vehicle` Hierarchy)
 
-The game includes three distinct vehicle subclasses extending `Vehicle`:
+Three subclasses extend the abstract `Vehicle` class. The table shows their base statistics and the relative masses used for vehicle-to-vehicle collisions.
 
-- **SportsCar:** High maximum speed and strong acceleration.
-- **Truck:** Lower speed and heavier handling, with higher collision resilience.
-- **Bike:** Balanced speed with high steering agility (`handling`).
+| Vehicle class | Liveries | Max speed | Acceleration | Handling (°/s) | Relative mass |
+|---|---:|---:|---:|---:|---:|
+| `SportsCar` | 7 | 340 | 275 | 165 | 1.2 |
+| `Truck` | 4 | 250 | 150 | 120 | 2.2 |
+| `Bike` | 5 | 310 | 235 | 230 | 0.7 |
 
-Each vehicle has its own performance attributes and polymorphic `onCollision()` behavior.
+The **SportsCar** has the highest top speed and acceleration. The **Truck** has the greatest mass and the slowest steering. The **Bike** turns the fastest.
+
+All three classes override `onCollision()`. In the current implementation, each override stops the vehicle when it hits an obstacle.
 
 ### 5. Track Objects (`Collidable` & `TrackObject` Hierarchy)
 
-- **Obstacle:** Reduces vehicle speed via `onCollision()` upon impact.
-- **Boost:** Temporarily increases vehicle speed for approximately `2.0` seconds.
-- **OilSpill:** Temporarily disables steering control for approximately `1.0` second, causing the vehicle to slide.
-- Track objects implement `Collidable` and use polymorphism to apply distinct effects through `applyEffect(Vehicle)`.
+The abstract `TrackObject` class implements `Collidable` and provides a shared collision test. Each subclass defines its own `applyEffect(Vehicle)` behavior.
+
+| Object | Count on the default circuit | Effect |
+|---|---:|---|
+| `Obstacle` | 2 | Corrects any overlap and calls `onCollision()` to stop the vehicle. |
+| `Boost` | 3 | Gives an immediate speed increase and raises the speed limit to 140% of the base maximum for 2 seconds. |
+| `OilSpill` | 2 | Disables steering, causes sideways sliding, and lowers the speed limit to 55% of the base maximum for 1 second. |
+
+Boost and oil effects cancel each other. Repeated contact can refresh the active effect’s timer.
 
 ### 6. Race Management (`GameManager` & `Player`)
 
-- Individual lap counters and checkpoint tracking for both players.
-- Real-time elapsed race timer.
-- Automatic winner detection once a player completes the required laps.
-- Race restart and return-to-menu functionality through the winner screen.
+- `GameManager` manages the countdown, elapsed race time, collisions, and winner selection.
+- `Player.updateProgress()` checks the next checkpoint and validates the finish-line crossing for each driver.
+- Completing a lap resets the checkpoint sequence for the next lap. Completing the final lap records the driver’s finish time and ends the race.
+- **Restart** keeps the selected vehicles and lap count, resets both players, and starts a new countdown. **Back to Menu** opens a fresh menu.
 
 ### 7. User Interface (`HUD` & `WinnerScreen`)
 
-- **HUD:** Displays both player names, current lap information, vehicle speeds, elapsed race time, and countdown information during gameplay.
-- **WinnerScreen:** Displays the winner's name and finish time after the race.
-- Provides **Restart** and **Back to Menu** buttons.
-- Integrated into `RaceScene` as UI components without managing game logic or the game loop.
+- The **HUD** displays player names, vehicle labels, speed, completed laps, elapsed time, and race status. It also shows estimated gear, RPM, and nitro status.
+- The lap counter shows **completed laps**. For example, it starts at `0 / 3` and changes to `1 / 3` after the first valid finish-line crossing.
+- **WinnerScreen** shows the winner’s name, vehicle, and finish time on a podium. Its buttons trigger callbacks supplied by `RaceScene`.
+- `MainApp` scales the 1280 × 720 layout to fit the window while preserving the aspect ratio.
 
 ### 8. Bonus Features
 
-- **Realistic Car Rotation:** Vehicles rotate visually on the `Canvas` according to their current angle.
-- **Realistic Movement & Steering:** Vehicle displacement follows its heading angle using trigonometric calculations (`Math.cos` and `Math.sin`).
-- **Handling-Based Steering:** Each vehicle's `handling` attribute directly scales its turning rate.
-- **Oil Spills:** Interactive track hazard that temporarily disables steering control and causes sliding.
+- **Vehicle Animation** — `RacingArt` draws the selected sprites, shadows, and brake lights. Vehicles rotate with their heading.
+- **Steering and Movement** — The handling value controls the turning rate. `Vehicle.update()` uses `Math.cos` and `Math.sin` to move along the current heading.
+- **Race Effects** — Skid marks, sparks, oil splashes, and screen shake provide visual feedback during the race.
+- **Audio** — `RacingAmbience` mixes two synthesized engines with crowd sounds and prerecorded commentary. The game also includes menu music, countdown tones, and sound effects for collisions, boosts, and skids.
+- **Victory Celebration** — The winner’s podium appears with confetti, fireworks, and a fanfare.
 
 ## 🛠️ Technologies Used
 
-- **Programming Language:** Java
-- **GUI Framework:** JavaFX
-- **IDE:** `Apache NetBeans`
-- **Version Control:** Git & GitHub
-- **Build Tool:** `Apache Ant`
+| Component | Technology |
+|---|---|
+| Programming Language | Java 25 |
+| User Interface and Rendering | JavaFX 25, Canvas, AnimationTimer |
+| Audio | Java Sound API (`javax.sound.sampled`) |
+| IDE | Apache NetBeans |
+| Build Tool | Apache Ant |
+| Version Control | Git and GitHub |
 
 ## 🧠 Object-Oriented Programming Concepts
 
-The project consists of **17 classes and 1 interface (18 files total)** demonstrating the four main OOP principles:
+The project contains **20 top-level classes and 1 interface in 21 Java source files**. The classes include **18 concrete classes** and **2 abstract classes**.
 
 | Concept | Application |
 |---|---|
-| Abstraction | `Collidable` interface and abstract `Vehicle` and `TrackObject` base classes. |
-| Inheritance | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`; `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
-| Encapsulation | Private/protected fields with controlled access through getters, setters, and domain methods. |
-| Polymorphism | Subclasses override `applyEffect(Vehicle)` and `onCollision()` to execute type-specific behaviors. |
+| Abstraction | `Collidable` defines a collision contract. The abstract classes `Vehicle` and `TrackObject` define shared state and behavior. |
+| Inheritance | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`. `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
+| Encapsulation | `Player` keeps lap progress and finish state private. `Track` exposes unmodifiable views of its checkpoint and track-object lists. |
+| Polymorphism | `GameManager` calls `applyEffect(Vehicle)` through a `TrackObject` reference. The object’s runtime type determines whether the vehicle stops, accelerates, or skids. |
 
-Package isolation is strictly enforced: classes inside `model` contain pure Java game logic without importing `javafx.*`.
+The `model` package contains the game logic and has no `javafx.*` imports.
 
 ## 🎮 Controls
 
@@ -116,38 +124,47 @@ Package isolation is strictly enforced: classes inside `model` contain pure Java
 
 ### Prerequisites
 
-Before running the project, make sure you have:
-
-- Java Development Kit (JDK) installed.
-- JavaFX SDK configured in Apache NetBeans libraries and VM options.
-- Apache NetBeans IDE (with Apache Ant support).
+- Install **JDK 25** to match the source and target versions in [project.properties](nbproject/project.properties).
+- Download the **JavaFX 25 SDK** for your operating system and processor architecture.
+- Install **Apache NetBeans** with Java and Apache Ant support.
 
 ### Installation & Running
 
-1. Clone the repository:
+1. Clone the repository.
 
    ```bash
    git clone https://github.com/shahd49usama/Top-Down-Racing-Game-project.git
    ```
 
-2. Open the project in **Apache NetBeans** (`File -> Open Project`).
+2. In NetBeans, choose **File → Open Project** and select the cloned folder containing `build.xml`.
 
-3. Verify the **JavaFX SDK** library path in `Project Properties -> Libraries` and VM options in `Project Properties -> Run`.
+3. Open **Project Properties → Libraries**. The project references a Java platform named `java_fx`. If NetBeans cannot find it, select your local JDK 25 and add the JavaFX SDK libraries for compilation.
 
-4. Clean and Build the project (`Shift + F11`).
-
-5. Run the main application class (`F6`):
+4. Under **Project Properties → Run**, set the main class to `app.MainApp`. Add the following VM options, replacing the example Windows path with your JavaFX SDK’s `lib` directory.
 
    ```text
-   app.MainApp
+   --module-path "C:\javafx-sdk-25\lib" --add-modules javafx.controls
    ```
+
+5. Keep the images and WAV files in `src/view/assets/` so the application can load them from the classpath.
+
+6. Choose **Clean and Build** (`Shift + F11`), then **Run Project** (`F6`).
 
 ## 📂 Project Structure
 
-The codebase is organized into **3 packages** containing **17 classes and 1 interface (18 source files)**:
+The **21 Java source files** are organized into **3 packages**.
+
+| Package | Top-level Classes | Interfaces | Java Files |
+|---|---:|---:|---:|
+| `app` | 1 | 0 | 1 |
+| `model` | 12 | 1 | 13 |
+| `view` | 7 | 0 | 7 |
+| **Total** | **20** | **1** | **21** |
+
+The source files also contain 10 named nested classes and one anonymous `AnimationTimer` implementation. These are counted separately from top-level types.
 
 ```text
-TopDownRacing/
+Top-Down-Racing-Game-project/
 │
 ├── nbproject/
 ├── src/
@@ -170,10 +187,14 @@ TopDownRacing/
 │   │   └── GameManager.java
 │   │
 │   └── view/
+│       ├── assets/                  (Images, textures, and audio)
 │       ├── MenuScene.java
 │       ├── RaceScene.java
 │       ├── HUD.java
-│       └── WinnerScreen.java
+│       ├── WinnerScreen.java
+│       ├── VehicleSkin.java
+│       ├── RacingArt.java
+│       └── RacingAmbience.java
 │
 ├── .gitignore
 ├── build.xml
@@ -183,6 +204,12 @@ TopDownRacing/
 ├── CLASS_RESPONSIBILITIES.md
 └── PROJECT_CONVENTIONS.md
 ```
+
+### 📚 Project Documentation
+
+- [Class Diagram](CLASS_DIAGRAM.md)
+- [Class Responsibilities](CLASS_RESPONSIBILITIES.md)
+- [Project Conventions](PROJECT_CONVENTIONS.md)
 
 ## 👥 Team Members
 
@@ -204,7 +231,7 @@ TopDownRacing/
 
 ## 📖 Academic Purpose
 
-This project is developed as part of the Programming II course to demonstrate practical understanding of Java programming, Object-Oriented Design, JavaFX, and basic game development concepts.
+This Programming II project demonstrates how Java classes and interfaces work together in a real-time application. The race combines object-oriented design, keyboard input, animation, collision detection, and audio in a single JavaFX program.
 
 ---
 
