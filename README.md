@@ -211,16 +211,19 @@ Top-Down-Racing-Game-project/
 - [Class Responsibilities](CLASS_RESPONSIBILITIES.md)
 - [Project Conventions](PROJECT_CONVENTIONS.md)
 
-## 👥 Team Members
+## 👥 Team Members & Contributions
 
-| No. | Team Member | Student ID |
-|---|---|---|
-| 1 | Shahd Usama Kassem | 2404004 |
-| 2 | Maya Ayman Farouk | 2404027 |
-| 3 | Arwa Mohamed Ahmed | 2404026 |
-| 4 | jana EL-sayed Mohamed | 2404016 |
-| 5 | Eyad Mohamed Abdelsattar | 2404011 |
-| 6 | Youssef Haitham ElHariry | 2404052 |
+The project was developed collaboratively by six team members, with responsibilities covering game physics, object-oriented design, race management, user interface development, advanced graphics, audio engineering, and final game integration.
+
+| Team Member | Student ID | Role | Key Contributions |
+|---|---|---|---|
+| **Arwa Mohamed Ahmed** | 2404026 | Vehicle Physics Developer | Developed the vehicle inheritance hierarchy, movement physics, acceleration, braking, steering mechanics, and temporary vehicle effects. |
+| **Eyad Mohamed Abdelsattar** | 2404011 | Collision System Developer | Implemented collision detection, interactive track objects, obstacles, speed boosts, and oil spill mechanics using abstraction and polymorphism. |
+| **Jana EL-Sayed Mohamed** | 2404016 | Track & Player System Developer | Developed track data management, checkpoint validation, player progression, lap tracking, starting positions, and finish-line management. |
+| **Youssef Haitham ElHariry** | 2404052 | Game Logic Developer | Developed the central game manager, race simulation, circuit generation, countdown, race timer, collision physics, boundary constraints, and winner determination. |
+| **Maya Ayman Farouk** | 2404027 | JavaFX Application & UI Developer | Developed the original implementation of `MainApp`, `MenuScene`, `HUD`, and `WinnerScreen`, establishing application navigation, vehicle selection, and core user interface functionality. |
+| **Shahd Usama Kassem** | 2404004 | Game Developer, Graphics & Audio Developer | Built `RaceScene` from scratch, implementing the real-time game loop, dual-player keyboard controls, and circuit rendering. Led the game's visual redesign, including the main menu, HUD, and winner screen. Designed all 16 selectable vehicles (7 sports cars, 5 motorcycles, and 4 racing trucks) and developed an interactive customization garage. Integrated detailed stadium graphics, dynamic engine audio, racing commentary, and particle-based visual effects into the final gameplay experience. |
+For a detailed breakdown of individual responsibilities and assigned classes, see [Class Responsibilities](CLASS_RESPONSIBILITIES.md).
 
 ## 📅 Project Information
 
