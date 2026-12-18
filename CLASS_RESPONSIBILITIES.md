@@ -126,7 +126,7 @@ The project was developed collaboratively by six team members, with responsibili
 | **Jana EL-Sayed Mohamed** | 2404016 | `Track`, `Checkpoint`, `Player` | Track data management, checkpoint validation, starting positions, finish-line management, lap progression, and player information. |
 | **Youssef Haitham ElHariry** | 2404052 | `GameManager` | Race management, circuit generation, countdown, timing, collision physics, road boundary constraints, race progression, and winner determination. |
 | **Maya Ayman Farouk** | 2404027 | `MainApp`, `MenuScene`, `HUD`, `WinnerScreen` | Developed the original source code and core functionality of the four classes, including application startup, scene navigation, vehicle and lap selection, HUD implementation, and winner screen functionality. |
-| **Shahd Usama Kassem** | 2404004 | `RaceScene`, `VehicleSkin`, `RacingArt`, `RacingAmbience` | Developed the advanced version of the game by enhancing the original UI components, redesigning the main menu, HUD, and winner screen, and implementing the interactive garage, stadium environment, vehicle customization, advanced graphics, dynamic audio, visual effects, and final game integration. |
+| **Shahd Usama Kassem** | 2404004 | `RaceScene`, `VehicleSkin`, `RacingArt`, `RacingAmbience` |Developed the advanced version of the game by enhancing the original UI components, redesigning the main menu, HUD, and winner screen, creating and implementing all 16 selectable vehicle designs (7 sports cars, 5 motorcycles, and 4 racing trucks), and implementing the interactive garage, stadium environment, vehicle customization, advanced graphics, dynamic audio, visual effects, and final game integration. |
 
 
 ## 8. Object-Oriented Programming Concepts
