@@ -15,7 +15,7 @@ The project consists of **20 top-level classes and 1 interface (21 Java source f
 | `Truck` | Class | Extends `Vehicle` with lower speed, heavier handling, and greater mass during vehicle-to-vehicle collisions. |
 | `Bike` | Class | Extends `Vehicle` with high steering agility and responsive handling. |
 
-All vehicle subclasses inherit common movement mechanics from `Vehicle` and override `onCollision()` to define their obstacle collision response.
+All vehicle subclasses inherit common movement mechanics from `Vehicle` and override `onCollision()` to define their obstacle collision response. `SportsCar` retains 35% of its current speed (65% reduction), `Truck` retains 60% (40% reduction), and `Bike` retains 20% (80% reduction).
 
 ---
 
@@ -24,12 +24,14 @@ All vehicle subclasses inherit common movement mechanics from `Vehicle` and over
 | Class / Interface | Type | Responsibility |
 |---|---|---|
 | `Collidable` | Interface | Defines the collision contract through `isCollidingWith(Vehicle v)` and `applyEffect(Vehicle v)`. |
-| `TrackObject` | Abstract Class | Implements `Collidable` and provides shared coordinates, collision radius, active state, and circular collision detection. |
-| `Obstacle` | Class | Resolves collision overlap and stops the vehicle through `onCollision()`. |
+| `TrackObject` | Abstract Class | Implements `Collidable` and provides shared coordinates, collision radius, active state, circular collision detection, and per-vehicle contact tracking. |
+| `Obstacle` | Class | Applies the vehicle-specific speed reduction through `onCollision()`, temporarily deactivates, and manages timed reactivation. |
 | `Boost` | Class | Temporarily increases vehicle speed and raises the maximum speed limit by 40%. |
-| `OilSpill` | Class | Temporarily disables steering control, reduces the effective maximum speed, and causes sliding. |
+| `OilSpill` | Class | Temporarily disables steering control, reduces the effective maximum speed, and preserves the current heading. |
 
 Each concrete track object implements its own `applyEffect(Vehicle v)` behavior through runtime polymorphism.
+
+`beginsContact(Vehicle v)` applies each effect once per vehicle on entry. A barrier hit disables that barrier for both drivers. It returns after one second if the area is clear. While either vehicle is within 54 units of its center, the timer holds at a minimum of 0.35 seconds. Once the barrier returns, either driver can hit it again.
 
 ---
 
@@ -53,14 +55,15 @@ Each player must pass the four default checkpoints sequentially before crossing 
 
 ### Main Responsibilities
 
-- Generates the default racing circuit and smooth track centerline.
+- Generates Neon Night Circuit (1280 × 720) and its smooth track centerline.
 - Initializes players, starting positions, checkpoints, and track objects.
 - Manages the countdown, race timer, and overall race state.
 - Handles vehicle-to-vehicle collisions using relative mass and velocity.
 - Enforces road boundaries and applies collision penalties.
 - Coordinates checkpoint progression and winner detection.
 - Provides gameplay event information for visual and audio effects.
-- Manages race restart and state reset.
+- Applies track-object effects on contact entry and updates obstacle reactivation timers.
+- Manages race restart, player reset, track-object reactivation, and contact history reset.
 
 ---
 
@@ -71,7 +74,7 @@ Each player must pass the four default checkpoints sequentially before crossing 
 | `MainApp` | `app` | Launches the JavaFX application, manages scene navigation, initializes races, and provides responsive window scaling. |
 | `MenuScene` | `view` | Displays the main menu and interactive vehicle garage. Handles vehicle selection, performance previews, lap selection, Quick Race, and menu audio. |
 | `RaceScene` | `view` | Runs the `AnimationTimer` game loop, processes simultaneous keyboard input, renders the racing environment, and coordinates gameplay, graphical effects, and audio. |
-| `HUD` | `view` | Displays player information, completed laps, vehicle speeds, elapsed time, estimated gear, RPM, nitro status, and race status. |
+| `HUD` | `view` | Displays both drivers’ names, vehicle labels, the current lap for each driver, vehicle speeds, elapsed time, estimated gear, RPM, nitro status, and race status. |
 | `WinnerScreen` | `view` | Displays the winner, finish time, victory podium, and winning vehicle. Provides victory animations, audio, Restart, and Back to Menu functionality. |
 | `VehicleSkin` | `view` | Manages 16 selectable vehicle liveries, creates the corresponding vehicle instances, and associates them with graphical resources. |
 | `RacingArt` | `view` | Handles image loading, caching, texture generation, vehicle sprite rendering, shadows, and brake-light effects. |
@@ -126,7 +129,7 @@ The project was developed collaboratively by six team members, with responsibili
 | **Jana EL-Sayed Mohamed** | 2404016 | `Track`, `Checkpoint`, `Player` | Track data management, checkpoint validation, starting positions, finish-line management, lap progression, and player information. |
 | **Youssef Haitham ElHariry** | 2404052 | `GameManager` | Race management, circuit generation, countdown, timing, collision physics, road boundary constraints, race progression, and winner determination. |
 | **Maya Ayman Farouk** | 2404027 | `MainApp`, `MenuScene`, `HUD`, `WinnerScreen` | Developed the original source code and core functionality of the four classes, including application startup, scene navigation, vehicle and lap selection, HUD implementation, and winner screen functionality. |
-| **Shahd Usama Kassem** | 2404004 | `RaceScene`, `VehicleSkin`, `RacingArt`, `RacingAmbience` |Developed the advanced version of the game by enhancing the original UI components, redesigning the main menu, HUD, and winner screen, creating and implementing all 16 selectable vehicle designs (7 sports cars, 5 motorcycles, and 4 racing trucks), and implementing the interactive garage, stadium environment, vehicle customization, advanced graphics, dynamic audio, visual effects, and final game integration. |
+| **Shahd Usama Kassem** | 2404004 | `RaceScene`, `VehicleSkin`, `RacingArt`, `RacingAmbience` | Built `RaceScene` from scratch, including the game loop, two-player controls and circuit rendering. Redesigned the menu, HUD and winner screen. Created the garage and all 16 liveries, then integrated the stadium, graphics, audio and visual effects. |
 
 
 ## 8. Object-Oriented Programming Concepts
@@ -135,7 +138,7 @@ The project was developed collaboratively by six team members, with responsibili
 |---|---|
 | **Abstraction** | `Vehicle` and `TrackObject` define shared abstract behavior, while `Collidable` defines a common collision contract. |
 | **Inheritance** | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`. `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
-| **Encapsulation** | Private and protected attributes, controlled access methods, input validation, and unmodifiable collection views protect internal game data. |
+| **Encapsulation** | Private model fields, controlled access methods, input validation, and unmodifiable collection views protect internal game data. |
 | **Polymorphism** | Overridden methods such as `applyEffect(Vehicle v)` and `onCollision()` support runtime method dispatch. |
 
 ### Separation of Responsibilities
