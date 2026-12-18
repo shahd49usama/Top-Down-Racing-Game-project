@@ -44,8 +44,8 @@ All project components follow consistent Java naming conventions.
 ### General Coding Rules
 
 - Use meaningful class, method, and variable names.
-- Keep class attributes private whenever possible.
-- Use protected attributes when shared access is required by subclasses.
+- Keep game state private.
+- Use getters and controlled methods to share state with subclasses.
 - Use `@Override` when implementing inherited methods.
 - Use `final` for values and references that should remain unchanged.
 - Use constants for shared configuration values.
@@ -218,6 +218,8 @@ Vehicle(String name, double maxSpeed, double acceleration, double handling)
 - `void setPosition(double x, double y)`
 - `void setSpeed(double speed)`
 
+Both setters reject non-finite inputs. `setSpeed` clamps the requested value to the range from −50% to 140% of base maximum speed. Holding reverse alone limits speed to 35% of the base maximum.
+
 Vehicle angles are stored in degrees and converted to radians during movement calculations.
 
 ---
@@ -239,11 +241,11 @@ All three classes extend `Vehicle` and initialize their performance characterist
 ```java
 @Override
 public void onCollision() {
-    setSpeed(0.0);
+    setSpeed(getSpeed() * 0.35); // SportsCar
 }
 ```
 
-All three subclasses currently stop upon obstacle impact.
+`SportsCar` retains 35% of its current speed (65% reduction), `Truck` retains 60% (40% reduction), and `Bike` retains 20% (80% reduction).
 
 Vehicle-to-vehicle collision responses are calculated separately by `GameManager`.
 
@@ -258,12 +260,13 @@ Implements `Collidable` and provides shared collision detection functionality.
 **Attributes**
 
 ```java
-protected double x;
-protected double y;
-protected double radius;
-protected boolean active;
+private final double x;
+private final double y;
+private final double radius;
+private boolean active;
 
-protected static final double VEHICLE_COLLISION_RADIUS = 18.0;
+private static final double VEHICLE_COLLISION_RADIUS = 18.0;
+private final Set<Vehicle> contacts = new HashSet<>();
 ```
 
 **Constructor**
@@ -280,7 +283,11 @@ TrackObject(double x, double y, double radius)
 - `boolean isActive()`
 - `void setActive(boolean active)`
 - `boolean isCollidingWith(Vehicle v)`
+- `final boolean beginsContact(Vehicle v)` (package-private)
+- `void update(double dt, Vehicle first, Vehicle second)`
 - `abstract void applyEffect(Vehicle v)`
+
+`setActive(boolean active)` clears contact history.
 
 ---
 
@@ -288,17 +295,26 @@ TrackObject(double x, double y, double radius)
 
 Extends `TrackObject`.
 
+**Attribute**
+
+```java
+private double remaining;
+```
+
 **Constructor**
 
 ```java
 Obstacle(double x, double y, double radius)
 ```
 
-**Overridden Method**
+**Methods**
 
 - `void applyEffect(Vehicle v)`
+- `void update(double dt, Vehicle first, Vehicle second)`
+- `double getRemaining()`
+- `private boolean nearby(Vehicle v)`
 
-Resolves collision overlap and triggers `v.onCollision()`.
+The obstacle calls `v.onCollision()` and deactivates itself. `beginsContact(Vehicle v)` applies each effect once per vehicle on entry. A barrier hit disables that barrier for both drivers. It returns after one second if the area is clear. While either vehicle is within 54 units of its center, the timer holds at a minimum of 0.35 seconds. Once the barrier returns, either driver can hit it again.
 
 ---
 
@@ -731,7 +747,7 @@ HUD()
 **Displayed Information**
 
 - Player names and vehicle labels.
-- Completed laps and total laps.
+- Current lap and total laps, starting at lap 1.
 - Vehicle speed and progress indicators.
 - Estimated gear and engine RPM.
 - Nitro activation status.
@@ -872,7 +888,10 @@ Audio processing uses a dedicated mixing thread managed by `RaceScene.SoundEngin
 - Frame delta time is measured in seconds.
 - Both players' inputs are processed during the same frame.
 - Driving controls remain disabled until the countdown finishes.
-- Track object collisions use circular distance calculations.
+- Track object collisions use circular distance calculations and per-vehicle contact entry tracking.
+- Obstacle impacts apply subclass-specific speed reductions and temporary deactivation.
+- After the countdown, `GameManager.update(dt)` advances the clock and steps the players in order. If the race is still in progress, it resolves vehicle contact once and updates track-object timers. Once a winner is recorded, the clock stops.
+- `resetTrackObjects()` reactivates objects and clears contact history.
 - Vehicle-to-vehicle collisions use relative velocity and mass-based calculations.
 - Road boundaries are calculated using the racing circuit centerline.
 - Boost and oil spill effects cancel each other when activated.
@@ -943,6 +962,9 @@ The two vehicle collision radius constants serve different purposes. `GameManage
 | Maximum Selectable Laps | 5 |
 | Default Laps | 3 |
 | Default Checkpoints | 4 |
+| Barrier cooldown | 1.0 second minimum |
+| Barrier breakup / fade-in | 0.25 / 0.35 seconds |
+| Clearance needed to return | Both vehicle centers at least 54 units away |
 | Boost Duration | 2.0 seconds |
 | Oil Spill Duration | 1.0 second |
 | Boost Speed Multiplier | 1.4 |
@@ -976,6 +998,7 @@ src/view/assets/
 ### Graphical Resources
 
 - Vehicle sprites.
+- `barrier.png` for breakable obstacles.
 - Asphalt textures.
 - Grass textures.
 - Concrete textures.
