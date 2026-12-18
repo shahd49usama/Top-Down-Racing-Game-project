@@ -1,83 +1,175 @@
 # Class Responsibilities – Top-Down Racing Game
 
-This document explains the purpose and main responsibility of each class and interface in the project (17 classes + 1 interface across the `app`, `model`, and `view` packages). It also documents the contribution of each team member and the files they work on.
+This document describes the responsibilities of the project's classes, internal components, and team members.
+
+The project consists of **20 top-level classes and 1 interface (21 Java source files)** organized into three packages: `app`, `model`, and `view`.
+
+---
 
 ## 1. Vehicle System (`model`)
 
-| File | Type | Responsibility |
+| Class | Type | Responsibility |
 |---|---|---|
-| `Vehicle` | Abstract Class | Encapsulates common vehicle attributes (`speed`, `maxSpeed`, `acceleration`, `handling`, `angle`, position) and core movement mechanics (`accelerate`, `brakeOrReverse`, `applyFriction`, `steerLeft`, `steerRight`, `update`). |
-| `SportsCar` | Class | Subclass of `Vehicle` featuring high maximum speed and strong acceleration, with a speed and brief control penalty on collision. |
-| `Truck` | Class | Subclass of `Vehicle` featuring lower speed and heavier handling, with higher resilience on collision. |
-| `Bike` | Class | Subclass of `Vehicle` featuring high steering agility (`handling`) and a sharper speed reduction on collision. |
+| `Vehicle` | Abstract Class | Defines shared vehicle attributes, movement physics, acceleration, braking, steering, friction, temporary effects, and reset functionality. |
+| `SportsCar` | Class | Extends `Vehicle` with the highest maximum speed and acceleration. |
+| `Truck` | Class | Extends `Vehicle` with lower speed, heavier handling, and greater mass during vehicle-to-vehicle collisions. |
+| `Bike` | Class | Extends `Vehicle` with high steering agility and responsive handling. |
+
+All vehicle subclasses inherit common movement mechanics from `Vehicle` and override `onCollision()` to define their obstacle collision response.
+
+---
 
 ## 2. Track Objects & Collision System (`model`)
 
-| File | Type | Responsibility |
+| Class / Interface | Type | Responsibility |
 |---|---|---|
-| `Collidable` | Interface | Defines the collision contract (`isCollidingWith` and `applyEffect`) implemented by interactive objects on the track. |
-| `TrackObject` | Abstract Class | Implements `Collidable` and stores shared coordinates, collision radius, and active state for objects placed on the track. |
-| `Obstacle` | Class | Subclass of `TrackObject` that triggers a vehicle's collision penalty (`onCollision`) upon impact. |
-| `Boost` | Class | Subclass of `TrackObject` that temporarily activates a speed boost for a vehicle. |
-| `OilSpill` | Class | Subclass of `TrackObject` that temporarily disables a vehicle's steering control, causing it to slide. |
+| `Collidable` | Interface | Defines the collision contract through `isCollidingWith(Vehicle v)` and `applyEffect(Vehicle v)`. |
+| `TrackObject` | Abstract Class | Implements `Collidable` and provides shared coordinates, collision radius, active state, and circular collision detection. |
+| `Obstacle` | Class | Resolves collision overlap and stops the vehicle through `onCollision()`. |
+| `Boost` | Class | Temporarily increases vehicle speed and raises the maximum speed limit by 40%. |
+| `OilSpill` | Class | Temporarily disables steering control, reduces the effective maximum speed, and causes sliding. |
+
+Each concrete track object implements its own `applyEffect(Vehicle v)` behavior through runtime polymorphism.
+
+---
 
 ## 3. Track, Checkpoint & Player System (`model`)
 
-| File | Type | Responsibility |
-|---|---|---|
-| `Track` | Class | Represents the racing track boundaries, layout geometry, ordered checkpoints, and interactive track objects. |
-| `Checkpoint` | Class | Represents an ordered trigger zone along the track that players must pass sequentially to validate a completed lap. |
-| `Player` | Class | Stores each player's name, selected `Vehicle`, current lap, next checkpoint index, and race finish status/time. |
+| Class | Responsibility |
+|---|---|
+| `Track` | Stores track dimensions, starting positions, ordered checkpoints, finish line, and interactive track objects. Validates the track configuration and provides controlled access to track data. |
+| `Checkpoint` | Represents a rectangular trigger zone and provides position containment and intersection detection. |
+| `Player` | Stores player information, selected vehicle, lap progress, next checkpoint index, finish status, and finish time. Handles individual checkpoint progression and lap validation. |
+
+Each player must pass the four default checkpoints sequentially before crossing the finish line to complete a lap.
+
+---
 
 ## 4. Game Management System (`model`)
 
-| File | Type | Responsibility |
+| Class | Responsibility |
+|---|---|
+| `GameManager` | Coordinates the race simulation, track initialization, countdown, elapsed time, vehicle updates, collision detection, race progression, and winner determination. |
+
+### Main Responsibilities
+
+- Generates the default racing circuit and smooth track centerline.
+- Initializes players, starting positions, checkpoints, and track objects.
+- Manages the countdown, race timer, and overall race state.
+- Handles vehicle-to-vehicle collisions using relative mass and velocity.
+- Enforces road boundaries and applies collision penalties.
+- Coordinates checkpoint progression and winner detection.
+- Provides gameplay event information for visual and audio effects.
+- Manages race restart and state reset.
+
+---
+
+## 5. User Interface & Application Entry (`app` & `view`)
+
+| Class | Package | Responsibility |
 |---|---|---|
-| `GameManager` | Class | Manages overall race state, pre-race countdown, elapsed race timer, vehicle updates, collision checks, checkpoint/lap progression, and winner determination. |
+| `MainApp` | `app` | Launches the JavaFX application, manages scene navigation, initializes races, and provides responsive window scaling. |
+| `MenuScene` | `view` | Displays the main menu and interactive vehicle garage. Handles vehicle selection, performance previews, lap selection, Quick Race, and menu audio. |
+| `RaceScene` | `view` | Runs the `AnimationTimer` game loop, processes simultaneous keyboard input, renders the racing environment, and coordinates gameplay, graphical effects, and audio. |
+| `HUD` | `view` | Displays player information, completed laps, vehicle speeds, elapsed time, estimated gear, RPM, nitro status, and race status. |
+| `WinnerScreen` | `view` | Displays the winner, finish time, victory podium, and winning vehicle. Provides victory animations, audio, Restart, and Back to Menu functionality. |
+| `VehicleSkin` | `view` | Manages 16 selectable vehicle liveries, creates the corresponding vehicle instances, and associates them with graphical resources. |
+| `RacingArt` | `view` | Handles image loading, caching, texture generation, vehicle sprite rendering, shadows, and brake-light effects. |
+| `RacingAmbience` | `view` | Generates dynamic engine sounds and mixes them with stadium crowd audio and prerecorded racing commentary. |
 
-## 5. JavaFX User Interface & Application Entry (`view` & `app`)
+### Visual & Audio Features
 
-| File | Type | Responsibility |
+The presentation layer integrates the following features:
+
+- Interactive vehicle garage and graphical customization.
+- Detailed night racing circuit and stadium environment.
+- Animated spectators, track lighting, and environmental textures.
+- Vehicle rotation, shadows, and brake lights.
+- Collision sparks, turbo effects, skid marks, and oil splashes.
+- Dynamic engine sounds, crowd ambience, and racing commentary.
+- Animated countdown and race-start indicators.
+- Victory podium, fireworks, confetti, and celebration audio.
+
+---
+
+## 6. Internal Nested Classes
+
+The project includes **10 named nested classes** that support internal graphical, audio, and user interface functionality.
+
+| Parent Class | Nested Class | Responsibility |
 |---|---|---|
-| `MainApp` | Class (`app`) | Application entry point that launches JavaFX and handles switching between `MenuScene` and `RaceScene`. |
-| `MenuScene` | Class (`view`) | Displays the main menu where both players select their vehicles, choose the number of laps, and start the race. |
-| `RaceScene` | Class (`view`) | Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` game loop, processes dual-player keyboard input (`WASD` and Arrow keys), integrates and updates the live HUD, and coordinates displaying the winner after the race. |
-| `HUD` | Class (`view`) | Displays live race information, including player names, current laps, vehicle speeds, elapsed race time, and countdown information. Receives updates from `RaceScene` through `update(GameManager gameManager)` and does not implement race logic. |
-| `WinnerScreen` | Class (`view`) | Displays the winner's name and finish time after the race. Provides Restart and Back to Menu buttons through `Runnable` callbacks without directly managing `GameManager` or application navigation. |
+| `MenuScene` | `GarageBay` | Manages an individual player's vehicle selection panel and performance preview. |
+| `MenuScene` | `UiAudio` | Handles menu music and button click sounds. |
+| `RaceScene` | `SoundEngine` | Manages audio mixing and simultaneous sound playback. |
+| `RaceScene.SoundEngine` | `ActiveSound` | Stores audio samples and playback progress. |
+| `RaceScene` | `SkidMark` | Represents vehicle skid marks. |
+| `RaceScene` | `ConfettiParticle` | Represents individual victory confetti particles. |
+| `RaceScene` | `Spark` | Represents collision, turbo, and oil effect particles. |
+| `RaceScene` | `Firework` | Represents victory firework effects. |
+| `RacingAmbience` | `State` | Stores an immutable snapshot of race audio information. |
+| `RacingAmbience` | `EngineVoice` | Generates individual vehicle engine sounds and simulated gear changes. |
 
-## 6. Team Contributions
+`RaceScene` also contains an anonymous implementation of JavaFX `AnimationTimer` responsible for frame timing, game updates, and rendering.
 
-This section documents each team member's contribution to the project and the files assigned to them.
+Nested and anonymous classes are excluded from the top-level source file count.
 
-| Team Member | Assigned Files | Scope Notes |
-|---|---|---|
-| Member 1 | `Vehicle`, `SportsCar`, `Truck`, `Bike` | Vehicle hierarchy, movement physics, and polymorphic collision behaviors. |
-| Member 2 | `Collidable` (Interface), `TrackObject`, `Obstacle`, `Boost`, `OilSpill` | Collision contract and interactive track hazards/power-ups. |
-| Member 3 | `Track`, `Checkpoint`, `Player` | Track boundaries, object placement, ordered checkpoints, and individual player race progress. |
-| Member 4 | `GameManager` | Race state management, countdown, race timer, lap counting, collision orchestration, and winner determination. |
-| Member 5 | `MainApp`, `MenuScene`, `HUD`, `WinnerScreen` | Application startup, scene navigation, pre-race selection UI, live race information display, and winner screen UI components. |
-| Member 6 | `RaceScene` | Race screen integration, `Canvas` graphics rendering, game loop, keyboard controls, HUD updates, and winner display coordination. |
+---
 
-### Contribution Notes
+## 7. Team Contributions
 
-1. Update this section as the project progresses to reflect the actual work completed by each team member.
-2. If a class is shared between team members, document each member's actual contribution.
-3. If responsibilities change, update the contribution table accordingly.
-4. Keep this section consistent with `CLASS_DIAGRAM.md`, `PROJECT_CONVENTIONS.md`, and actual GitHub contributions.
+The project was developed collaboratively by six team members, with responsibilities distributed across game logic, vehicle physics, user interface development, graphical design, audio systems, and final integration.
 
-## 7. Project Structure Summary
+| Team Member | Student ID | Assigned Classes | Main Contributions |
+|---|---|---|---|
+| **Arwa Mohamed Ahmed** | 2404026 | `Vehicle`, `SportsCar`, `Truck`, `Bike` | Vehicle hierarchy, movement physics, acceleration, braking, steering, temporary effects, and vehicle collision responses. |
+| **Eyad Mohamed Abdelsattar** | 2404011 | `Collidable`, `TrackObject`, `Obstacle`, `Boost`, `OilSpill` | Collision detection, interactive track objects, obstacle interactions, speed boosts, and oil spill effects. |
+| **Jana EL-Sayed Mohamed** | 2404016 | `Track`, `Checkpoint`, `Player` | Track data management, checkpoint validation, starting positions, finish-line management, lap progression, and player information. |
+| **Youssef Haitham ElHariry** | 2404052 | `GameManager` | Race management, circuit generation, countdown, timing, collision physics, road boundary constraints, race progression, and winner determination. |
+| **Maya Ayman Farouk** | 2404027 | `MainApp`, `MenuScene`, `HUD`, `WinnerScreen` | Developed the original source code and core functionality of the four classes, including application startup, scene navigation, vehicle and lap selection, HUD implementation, and winner screen functionality. |
+| **Shahd Usama Kassem** | 2404004 | `RaceScene`, `VehicleSkin`, `RacingArt`, `RacingAmbience` | Developed the advanced version of the game by enhancing the original UI components, redesigning the main menu, HUD, and winner screen, and implementing the interactive garage, stadium environment, vehicle customization, advanced graphics, dynamic audio, visual effects, and final game integration. |
 
-The project contains **17 classes and 1 interface (18 files total)** organized into three packages (`app`, `model`, `view`) covering five core systems:
 
-- Vehicle System (`model`)
-- Track Objects & Collision System (`model`)
-- Track, Checkpoint & Player System (`model`)
-- Game Management System (`model`)
-- JavaFX User Interface & Application Entry (`view` & `app`)
+## 8. Object-Oriented Programming Concepts
 
-**Documentation References:**
+| Concept | Implementation |
+|---|---|
+| **Abstraction** | `Vehicle` and `TrackObject` define shared abstract behavior, while `Collidable` defines a common collision contract. |
+| **Inheritance** | `SportsCar`, `Truck`, and `Bike` extend `Vehicle`. `Obstacle`, `Boost`, and `OilSpill` extend `TrackObject`. |
+| **Encapsulation** | Private and protected attributes, controlled access methods, input validation, and unmodifiable collection views protect internal game data. |
+| **Polymorphism** | Overridden methods such as `applyEffect(Vehicle v)` and `onCollision()` support runtime method dispatch. |
 
-- `README.md`: Project overview, features, requirements, and setup instructions.
-- `PROJECT_CONVENTIONS.md`: Class attributes, constructors, method names, signatures, and package structure.
-- `CLASS_DIAGRAM.md`: Class relationships and overall system design.
-- `CLASS_RESPONSIBILITIES.md`: Class purposes, team assignments, and individual contributions.
+### Separation of Responsibilities
+
+| Package | Purpose |
+|---|---|
+| `app` | Application startup, stage management, responsive scaling, and scene navigation. |
+| `model` | Game logic, vehicle physics, collision detection, track management, and race progression. |
+| `view` | JavaFX interfaces, rendering, animation, keyboard input, vehicle customization, and audio processing. |
+
+The `model` package remains independent of JavaFX and contains no `javafx.*` imports.
+
+---
+
+## 9. Project Structure Summary
+
+| Package | Concrete Classes | Abstract Classes | Interfaces | Java Source Files |
+|---|---:|---:|---:|---:|
+| `app` | 1 | 0 | 0 | 1 |
+| `model` | 10 | 2 | 1 | 13 |
+| `view` | 7 | 0 | 0 | 7 |
+| **Total** | **18** | **2** | **1** | **21** |
+
+---
+
+## 10. Documentation References
+
+| Document | Purpose |
+|---|---|
+| [README.md](README.md) | Project overview, features, controls, technologies, and setup instructions. |
+| [PROJECT_CONVENTIONS.md](PROJECT_CONVENTIONS.md) | Naming conventions, attributes, constructors, method signatures, and shared APIs. |
+| [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md) | UML class relationships, inheritance, associations, and dependencies. |
+| [CLASS_RESPONSIBILITIES.md](CLASS_RESPONSIBILITIES.md) | Class responsibilities, internal components, and team contributions. |
+
+---
+
+**Top-Down Racing Game | Programming II | Fall 2026**
