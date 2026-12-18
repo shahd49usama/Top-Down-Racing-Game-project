@@ -1,39 +1,77 @@
 # Project Conventions – Top-Down Racing Game
 
+This document defines the coding conventions, package structure, shared APIs, and integration rules used throughout the project.
+
+---
+
 ## 1. Project Information
 
-- **Project:** Top-Down Racing Game
-- **Language:** Java
-- **GUI Framework:** JavaFX
-- **IDE:** NetBeans
-- **Build Tool:** Apache Ant
-- **Architecture:** Object-Oriented Programming (OOP) — 17 Classes + 1 Interface (18 files total)
+| Property | Details |
+|---|---|
+| Project | Top-Down Racing Game |
+| Programming Language | Java 25 |
+| GUI Framework | JavaFX 25 |
+| Audio Framework | Java Sound API |
+| IDE | Apache NetBeans |
+| Build Tool | Apache Ant |
+| Version Control | Git & GitHub |
+| Programming Paradigm | Object-Oriented Programming (OOP) |
+| Entry Point | `app.MainApp` |
+| Source Encoding | UTF-8 |
+| Base Resolution | 1280 × 720 |
+| Packages | 3 |
+| Top-Level Classes | 20 |
+| Interfaces | 1 |
+| Java Source Files | 21 |
+
+---
 
 ## 2. Naming Conventions
 
-All team members must follow the same naming rules:
+All project components follow consistent Java naming conventions.
 
-- **Classes & Interfaces:** PascalCase — `GameManager`, `TrackObject`, `Collidable`
-- **Methods:** camelCase — `startRace()`, `accelerate()`, `checkProgress()`
-- **Attributes:** camelCase — `playerName`, `boostTimer`, `countdownRemaining`
-- **Constants:** UPPER_SNAKE_CASE — `MAX_LAPS`, `BOOST_DURATION`
-- **Packages:** lowercase — `app`, `model`, `view`
+| Component | Convention | Examples |
+|---|---|---|
+| Classes | PascalCase | `GameManager`, `RaceScene`, `VehicleSkin` |
+| Interfaces | PascalCase | `Collidable` |
+| Methods | camelCase | `startRace()`, `accelerate()`, `checkProgress()` |
+| Attributes | camelCase | `maxSpeed`, `boostTimer`, `countdownRemaining` |
+| Constants | UPPER_SNAKE_CASE | `COUNTDOWN_SECONDS`, `ROAD_HALF_WIDTH` |
+| Packages | lowercase | `app`, `model`, `view` |
+| Boolean Methods | Descriptive prefixes | `isActive()`, `isFinished()`, `hasControl()` |
+| Asset Files | lowercase with underscores | `car_blue.png`, `menu_loop.wav` |
 
-Do not rename shared classes, interfaces, attributes, or methods without team agreement.
+### General Coding Rules
+
+- Use meaningful class, method, and variable names.
+- Keep class attributes private whenever possible.
+- Use protected attributes when shared access is required by subclasses.
+- Use `@Override` when implementing inherited methods.
+- Use `final` for values and references that should remain unchanged.
+- Use constants for shared configuration values.
+- Maintain consistent indentation and readable formatting.
+- Avoid unnecessary code duplication.
+- Keep shared method signatures consistent across all packages.
+- Discuss changes to shared APIs before implementation.
+
+---
 
 ## 3. Package Structure
 
+The project is organized into three packages containing **20 top-level classes and 1 interface**.
+
 ```text
-src
-├── app
+src/
+├── app/
 │   └── MainApp.java
-├── model
-│   ├── Collidable.java
-│   ├── Vehicle.java
+│
+├── model/
+│   ├── Collidable.java          (Interface)
+│   ├── Vehicle.java             (Abstract Class)
 │   ├── SportsCar.java
 │   ├── Truck.java
 │   ├── Bike.java
-│   ├── TrackObject.java
+│   ├── TrackObject.java         (Abstract Class)
 │   ├── Obstacle.java
 │   ├── Boost.java
 │   ├── OilSpill.java
@@ -41,372 +79,991 @@ src
 │   ├── Track.java
 │   ├── Player.java
 │   └── GameManager.java
-└── view
+│
+└── view/
+    ├── assets/
     ├── MenuScene.java
     ├── RaceScene.java
     ├── HUD.java
-    └── WinnerScreen.java
+    ├── WinnerScreen.java
+    ├── VehicleSkin.java
+    ├── RacingArt.java
+    └── RacingAmbience.java
 ```
 
-## 4. Class Responsibilities and Shared APIs
+### Package Responsibilities
+
+| Package | Responsibility | Java Files |
+|---|---|---:|
+| `app` | Application startup, stage management, responsive scaling, and scene navigation. | 1 |
+| `model` | Game logic, vehicle physics, collision detection, track management, and player progression. | 13 |
+| `view` | Graphical rendering, user interaction, animation, vehicle customization, and audio processing. | 7 |
+| **Total** | | **21** |
+
+### Package Isolation
+
+- The `model` package contains pure Java game logic.
+- Classes inside `model` must not import `javafx.*`.
+- The `view` package manages graphical presentation, keyboard input, visual effects, and audio.
+- The `app` package manages application initialization and scene transitions.
+- Graphical and audio resources are stored inside `src/view/assets/`.
+
+---
+
+## 4. Class Structure & Shared APIs
+
+The following sections document the main attributes, constructors, and method signatures used throughout the project.
 
 ### 4.1 App Package (`app`)
 
 #### MainApp.java
-Extends JavaFX `Application`. Entry point of the application and scene navigator.
 
-**Attributes:**
-- `private Stage primaryStage`
+Extends JavaFX `Application` and manages application startup and scene navigation.
 
-**Methods:**
-- `start(Stage stage)`
-- `showMenu()`
-- `startRace(Vehicle v1, Vehicle v2, int laps)`
-- `main(String[] args)`
+**Main Attributes**
+
+```java
+private Stage primaryStage;
+private RaceScene currentRaceScene;
+
+private static final double BASE_WIDTH = 1280.0;
+private static final double BASE_HEIGHT = 720.0;
+```
+
+**Methods**
+
+- `void start(Stage primaryStage)`
+- `void showMenu()`
+- `void startRace(Vehicle v1, Vehicle v2, int laps)`
+- `private void setResponsiveScene(Scene originalScene)`
+- `static void main(String[] args)`
+
+The application maintains responsive scene scaling while preserving the original aspect ratio.
 
 ---
 
 ### 4.2 Model Package (`model`)
 
-> **Rule:** Classes and interfaces inside `model` must **not** import any `javafx.*` classes.
+#### Collidable.java
 
-#### Collidable.java (Interface)
-Defines the collision contract for interactive track objects.
+**Type:** Interface
 
-**Methods:**
+Defines the shared collision contract for interactive track objects.
+
+```java
+public interface Collidable {
+    boolean isCollidingWith(Vehicle v);
+    void applyEffect(Vehicle v);
+}
+```
+
+---
+
+#### Vehicle.java
+
+**Type:** Abstract Class
+
+Defines shared vehicle attributes, movement mechanics, and temporary effects.
+
+**Attributes**
+
+```java
+private String name;
+private double x;
+private double y;
+private double speed;
+private double maxSpeed;
+private double acceleration;
+private double handling;
+private double angle;
+private double boostTimer;
+private double controlLossTimer;
+```
+
+**Constructor**
+
+```java
+Vehicle(String name, double maxSpeed, double acceleration, double handling)
+```
+
+**Movement Methods**
+
+- `void accelerate(double dt)`
+- `void brakeOrReverse(double dt)`
+- `void applyFriction(double dt)`
+- `void steerLeft(double dt)`
+- `void steerRight(double dt)`
+- `void update(double dt)`
+
+**Effect and Collision Methods**
+
+- `void activateBoost(double duration)`
+- `void loseControl(double duration)`
+- `void resetForRace(double x, double y, double angle)`
+- `abstract void onCollision()`
+- `private double getEffectiveMaxSpeed()`
+
+**Getters and Setters**
+
+- `String getName()`
+- `double getX()`
+- `double getY()`
+- `double getSpeed()`
+- `double getAngle()`
+- `double getMaxSpeed()`
+- `double getAcceleration()`
+- `double getHandling()`
+- `boolean isBoosted()`
+- `boolean hasControl()`
+- `void setPosition(double x, double y)`
+- `void setSpeed(double speed)`
+
+Vehicle angles are stored in degrees and converted to radians during movement calculations.
+
+---
+
+#### SportsCar.java, Truck.java & Bike.java
+
+**Type:** Concrete Classes
+
+All three classes extend `Vehicle` and initialize their performance characteristics through `super(...)`.
+
+| Class | Constructor | Maximum Speed | Acceleration | Handling |
+|---|---|---:|---:|---:|
+| `SportsCar` | `SportsCar()` | 340 | 275 | 165 |
+| `Truck` | `Truck()` | 250 | 150 | 120 |
+| `Bike` | `Bike()` | 310 | 235 | 230 |
+
+**Overridden Method**
+
+```java
+@Override
+public void onCollision() {
+    setSpeed(0.0);
+}
+```
+
+All three subclasses currently stop upon obstacle impact.
+
+Vehicle-to-vehicle collision responses are calculated separately by `GameManager`.
+
+---
+
+#### TrackObject.java
+
+**Type:** Abstract Class
+
+Implements `Collidable` and provides shared collision detection functionality.
+
+**Attributes**
+
+```java
+protected double x;
+protected double y;
+protected double radius;
+protected boolean active;
+
+protected static final double VEHICLE_COLLISION_RADIUS = 18.0;
+```
+
+**Constructor**
+
+```java
+TrackObject(double x, double y, double radius)
+```
+
+**Methods**
+
+- `double getX()`
+- `double getY()`
+- `double getRadius()`
+- `boolean isActive()`
+- `void setActive(boolean active)`
 - `boolean isCollidingWith(Vehicle v)`
-- `void applyEffect(Vehicle v)`
+- `abstract void applyEffect(Vehicle v)`
 
-#### Vehicle.java (Abstract Class)
-Abstract parent class for all vehicle types. Encapsulates vehicle properties, movement physics, and temporary effect timers.
-
-**Attributes:**
-- `private String name`
-- `private double x`
-- `private double y`
-- `private double speed`
-- `private double maxSpeed`
-- `private double acceleration`
-- `private double handling`
-- `private double angle`
-- `private double boostTimer`
-- `private double controlLossTimer`
-
-**Constructor:**
-- `Vehicle(String name, double maxSpeed, double acceleration, double handling)`
-
-**Methods:**
-- `accelerate(double dt)`
-- `brakeOrReverse(double dt)`
-- `applyFriction(double dt)`
-- `steerLeft(double dt)`
-- `steerRight(double dt)`
-- `update(double dt)`
-- `activateBoost(double duration)`
-- `loseControl(double duration)`
-- `resetForRace(double x, double y, double angle)`
-- `onCollision()` — abstract method implemented by subclasses.
-- `getName()`, `getX()`, `getY()`, `getSpeed()`, `getAngle()`, `isBoosted()`, `hasControl()`
-- `setPosition(double x, double y)`, `setSpeed(double speed)`
-
-`angle` is stored in degrees and converted to radians (`Math.toRadians(angle)`) inside `update(double dt)` to update `x` and `y`.
-
-#### SportsCar.java
-Extends `Vehicle`. High top speed and acceleration, with a speed and brief control penalty on collision.
-
-- **Constructor:** `SportsCar()`
-- **Overrides:** `onCollision()`
-
-#### Truck.java
-Extends `Vehicle`. Lower speed and heavier handling, with higher collision resilience.
-
-- **Constructor:** `Truck()`
-- **Overrides:** `onCollision()`
-
-#### Bike.java
-Extends `Vehicle`. High steering agility (`handling`), with a sharper speed reduction on collision.
-
-- **Constructor:** `Bike()`
-- **Overrides:** `onCollision()`
-
-Each vehicle subclass constructor passes its specific stats to `Vehicle` using `super(...)`.
-
-#### TrackObject.java (Abstract Class)
-Implements `Collidable`. Base class for all interactive objects placed on the track.
-
-**Attributes:**
-- `protected double x`
-- `protected double y`
-- `protected double radius`
-- `protected boolean active`
-
-**Constructor:**
-- `TrackObject(double x, double y, double radius)`
-
-**Methods:**
-- `getX()`, `getY()`, `getRadius()`, `isActive()`, `setActive(boolean active)`
-- `isCollidingWith(Vehicle v)` — checks circular distance collision against the vehicle.
-- `applyEffect(Vehicle v)` — abstract method implemented by subclasses.
+---
 
 #### Obstacle.java
-Extends `TrackObject`. Triggers the vehicle's polymorphic `onCollision()` behavior upon impact.
 
-- **Constructor:** `Obstacle(double x, double y, double radius)`
-- **Overrides:** `applyEffect(Vehicle v)`
+Extends `TrackObject`.
+
+**Constructor**
+
+```java
+Obstacle(double x, double y, double radius)
+```
+
+**Overridden Method**
+
+- `void applyEffect(Vehicle v)`
+
+Resolves collision overlap and triggers `v.onCollision()`.
+
+---
 
 #### Boost.java
-Extends `TrackObject`. Temporarily increases vehicle speed for approximately 2 seconds.
 
-- **Attributes:** `private double duration`
-- **Constructor:** `Boost(double x, double y, double radius, double duration)`
-- **Overrides:** `applyEffect(Vehicle v)`
+Extends `TrackObject`.
+
+**Attribute**
+
+```java
+private double boostDuration;
+```
+
+**Constructor**
+
+```java
+Boost(double x, double y, double radius, double boostDuration)
+```
+
+**Methods**
+
+- `void applyEffect(Vehicle v)`
+- `double getBoostDuration()`
+
+Activates a temporary speed boost through `v.activateBoost(boostDuration)`.
+
+---
 
 #### OilSpill.java
-Extends `TrackObject`. Temporarily disables vehicle steering control for approximately 1 second, causing it to slide.
 
-- **Attributes:** `private double duration`
-- **Constructor:** `OilSpill(double x, double y, double radius, double duration)`
-- **Overrides:** `applyEffect(Vehicle v)`
+Extends `TrackObject`.
+
+**Attribute**
+
+```java
+private double duration;
+```
+
+**Constructor**
+
+```java
+OilSpill(double x, double y, double radius, double duration)
+```
+
+**Overridden Method**
+
+- `void applyEffect(Vehicle v)`
+
+Temporarily disables steering control through `v.loseControl(duration)`.
+
+---
 
 #### Checkpoint.java
-Represents an ordered zone on the track that players must pass sequentially to validate a lap.
 
-**Attributes:**
-- `private int checkpointId`
-- `private double x`
-- `private double y`
-- `private double width`
-- `private double height`
+Represents an immutable rectangular checkpoint or finish-line zone.
 
-**Constructor:**
-- `Checkpoint(int id, double x, double y, double width, double height)`
+**Attributes**
 
-**Methods:**
-- `getCheckpointId()`
-- `containsPosition(double x, double y)`
+```java
+private final int id;
+private final double x;
+private final double y;
+private final double width;
+private final double height;
+```
+
+**Constructor**
+
+```java
+Checkpoint(int id, double x, double y, double width, double height)
+```
+
+**Methods**
+
+- `int getId()`
+- `double getX()`
+- `double getY()`
+- `double getWidth()`
+- `double getHeight()`
+- `boolean contains(double px, double py)`
+- `boolean isVehicleInside(Vehicle vehicle)`
+- `boolean intersects(Vehicle vehicle, double vehicleWidth, double vehicleHeight)`
+- `String toString()`
+
+The finish line uses a separate checkpoint with an ID of `-1`.
+
+---
 
 #### Track.java
-Stores track dimensions, closed-circuit boundaries, ordered checkpoints, and interactive track objects.
 
-**Attributes:**
-- `private double trackWidth`
-- `private double trackHeight`
-- `private List<Checkpoint> checkpoints`
-- `private List<TrackObject> trackObjects`
+Stores track configuration, checkpoints, interactive objects, and player starting positions.
 
-**Constructor:**
-- `Track()`
+**Main Attributes**
 
-**Methods:**
-- `initializeTrack()`
-- `isOnTrack(double x, double y)`
-- `resetObjects()`
-- `getCheckpoints()`
-- `getTrackObjects()`
+```java
+private final String name;
+private final double width;
+private final double height;
 
-Track boundary detection must represent the closed-circuit track (outer and inner boundaries), not only the outer screen rectangle.
+private final List<Checkpoint> checkpoints;
+private final List<TrackObject> trackObjects;
+
+private Checkpoint finishLine;
+
+private final double[] startX = new double[MAX_PLAYERS];
+private final double[] startY = new double[MAX_PLAYERS];
+private final double[] startAngle = new double[MAX_PLAYERS];
+private final boolean[] startPositionSet = new boolean[MAX_PLAYERS];
+```
+
+**Constructor**
+
+```java
+Track(String name, double width, double height)
+```
+
+**Checkpoint Methods**
+
+- `Checkpoint addCheckpoint(double x, double y, double w, double h)`
+- `Checkpoint getCheckpoint(int index)`
+- `int getCheckpointCount()`
+- `List<Checkpoint> getCheckpoints()`
+
+**Track Object Methods**
+
+- `void addTrackObject(TrackObject object)`
+- `List<TrackObject> getTrackObjects()`
+
+**Finish Line Methods**
+
+- `void setFinishLine(double x, double y, double w, double h)`
+- `Checkpoint getFinishLine()`
+
+**Starting Position Methods**
+
+- `void setStartPosition(int playerIndex, double x, double y, double angle)`
+- `double getStartX(int playerIndex)`
+- `double getStartY(int playerIndex)`
+- `double getStartAngle(int playerIndex)`
+
+**Validation Methods**
+
+- `boolean isInsideBounds(double px, double py)`
+- `boolean isInsideBounds(double px, double py, double w, double h)`
+- `boolean isValid()`
+
+**Getters**
+
+- `String getName()`
+- `double getWidth()`
+- `double getHeight()`
+
+Track collections are exposed through unmodifiable list views to protect their internal structure.
+
+---
 
 #### Player.java
-Represents one player and stores their selected vehicle and race progress.
 
-**Attributes:**
-- `private String playerName`
-- `private Vehicle vehicle`
-- `private int currentLap`
-- `private int nextCheckpointIndex`
-- `private boolean finished`
-- `private double finishTime`
+Stores player information, vehicle association, and individual race progress.
 
-**Constructor:**
-- `Player(String playerName, Vehicle vehicle)`
+**Attributes**
 
-**Methods:**
-- `resetProgress()`
-- `getPlayerName()`, `getVehicle()`, `getCurrentLap()`, `getNextCheckpointIndex()`, `isFinished()`, `getFinishTime()`
-- `setCurrentLap(int lap)`, `setNextCheckpointIndex(int index)`, `setFinished(boolean finished)`, `setFinishTime(double time)`
+```java
+private String name;
+private Vehicle vehicle;
+private final int totalLaps;
+private int currentLap;
+private int nextCheckpointIndex;
+private boolean finished;
+private double finishTime;
+```
+
+**Constructor**
+
+```java
+Player(String name, Vehicle vehicle, int totalLaps)
+```
+
+**Progress Methods**
+
+- `boolean updateProgress(Track track, double raceTimeSeconds)`
+- `boolean allCheckpointsPassed(Track track)`
+- `String getLapText()`
+- `void resetProgress()`
+
+**Internal Progress Methods**
+
+- `private void checkNextCheckpoint(Track track)`
+- `private boolean checkFinishLine(Track track, double raceTimeSeconds)`
+- `private void completeLap(double raceTimeSeconds)`
+
+**Getters and Setters**
+
+- `String getName()`
+- `Vehicle getVehicle()`
+- `int getTotalLaps()`
+- `int getCurrentLap()`
+- `int getNextCheckpointIndex()`
+- `boolean isFinished()`
+- `double getFinishTime()`
+- `void setName(String name)`
+- `void setVehicle(Vehicle vehicle)`
+
+Player progression is managed internally to preserve checkpoint order and valid lap completion.
+
+---
 
 #### GameManager.java
-Manages overall race state, pre-race countdown, elapsed race timer, vehicle updates, collision checks, checkpoint/lap progression, and winner determination.
 
-**Attributes:**
-- `private Player playerOne`
-- `private Player playerTwo`
-- `private Track track`
-- `private int totalLaps`
-- `private boolean raceStarted`
-- `private boolean raceFinished`
-- `private double countdownRemaining`
-- `private double elapsedTime`
-- `private Player winner`
+Coordinates the race simulation, collision system, race state, and gameplay events.
 
-**Constructor:**
-- `GameManager(Vehicle v1, Vehicle v2, int totalLaps)`
+**Main Attributes**
 
-**Methods:**
-- `update(double dt)`
-- `checkCollisions(Player player)`
-- `checkProgress(Player player)`
-- `restartRace()`
-- `getPlayerOne()`, `getPlayerTwo()`, `getTrack()`, `getWinner()`
-- `getElapsedTime()`, `getCountdownRemaining()`, `isRaceStarted()`, `isRaceFinished()`
+```java
+private Player playerOne;
+private Player playerTwo;
+private Track track;
+private int totalLaps;
 
-Countdown, timer, and lap-counting logic all live inside `GameManager`. Vehicles cannot move until `isRaceStarted()` becomes `true`.
+private boolean raceStarted;
+private boolean raceFinished;
+
+private double countdownRemaining;
+private double elapsedTime;
+
+private Player winner;
+```
+
+**Constructors**
+
+```java
+GameManager(Vehicle v1, Vehicle v2, int totalLaps)
+
+GameManager(Vehicle v1, Vehicle v2, Track track, int totalLaps)
+```
+
+**Race Management Methods**
+
+- `void update(double dt)`
+- `void checkCollisions(Player player)`
+- `void checkProgress(Player player)`
+- `void restartRace()`
+
+**Track and Physics Methods**
+
+- `static List<double[]> getTrackCenterline()`
+- `private static List<double[]> buildSmoothCenterline()`
+- `private static Track createDefaultTrack()`
+- `private void constrainToTrackWalls(Vehicle vehicle)`
+- `private void resolveVehicleCollision()`
+- `private double getVehicleMass(Vehicle v)`
+- `private void stepPlayer(Player player, double dt)`
+
+**Reset Methods**
+
+- `private void resetRaceState()`
+- `private void resetTrackObjects()`
+
+**Gameplay Event Methods**
+
+| Method | Return Type |
+|---|---|
+| `consumeCollisionIntensity()` | `double` |
+| `consumeBoostTriggered()` | `boolean` |
+| `consumeOilSkidTriggered()` | `boolean` |
+| `getLastCollisionX()` | `double` |
+| `getLastCollisionY()` | `double` |
+| `getLastBoostX()` | `double` |
+| `getLastBoostY()` | `double` |
+| `getLastSkidX()` | `double` |
+| `getLastSkidY()` | `double` |
+
+**Getters and State Methods**
+
+- `Player getPlayerOne()`
+- `Player getPlayerTwo()`
+- `Track getTrack()`
+- `int getTotalLaps()`
+- `Player getWinner()`
+- `double getElapsedTime()`
+- `double getCountdownRemaining()`
+- `boolean isRaceStarted()`
+- `boolean isRaceFinished()`
 
 ---
 
 ### 4.3 View Package (`view`)
 
 #### MenuScene.java
-Displays the main menu where both players choose their vehicles and number of laps before starting the race.
 
-**Attributes:**
-- `private Scene scene`
-- `private ComboBox<String> playerOneVehicle`
-- `private ComboBox<String> playerTwoVehicle`
-- `private ComboBox<Integer> lapSelection`
-- `private Button startButton`
+Manages the main menu, interactive garage, vehicle customization, and race selection.
 
-**Constructor:**
-- `MenuScene(MainApp app)`
+**Main Attributes**
 
-**Methods:**
-- `getScene()`
-- `private createVehicle(String type)`
-- `private handleStartRace()`
+```java
+private final MainApp app;
+private final Scene scene;
+private final StackPane root = new StackPane();
+
+private final int[] selected = {0, 13};
+private int laps = 3;
+
+private final UiAudio uiAudio = new UiAudio();
+```
+
+**Constructor**
+
+```java
+MenuScene(MainApp app)
+```
+
+**Main Methods**
+
+- `Scene getScene()`
+- `private void showHome()`
+- `private void showGarage()`
+- `private void handleStartRace()`
+- `private void refreshLapButtons(HBox row)`
+- `private int category(int index)`
+- `private Image skin(int index)`
+
+**Nested Classes**
+
+- `GarageBay` — Individual player vehicle selection and performance preview.
+- `UiAudio` — Menu music and button sound effects.
+
+Vehicle instances are created through `VehicleSkin.create()`.
+
+---
 
 #### RaceScene.java
-Displays the racing track and vehicles on a `Canvas`, runs the `AnimationTimer` game loop, handles dual-player keyboard controls, updates the live HUD, and displays the post-race winner overlay.
 
-**Attributes:**
-- `private Scene scene`
-- `private Canvas canvas`
-- `private GameManager gameManager`
-- `private AnimationTimer gameLoop`
-- `private Set<KeyCode> activeKeys`
-- `private HUD hud`
-- `private WinnerScreen winnerScreen`
+Manages the real-time game loop, keyboard input, graphical rendering, visual effects, and audio integration.
 
-**Constructor:**
-- `RaceScene(MainApp app, GameManager gameManager)`
+**Main Attributes**
 
-**Methods:**
-- `getScene()`
-- `private handleInput(double dt)`
-- `private render()`
-- `private showWinnerOverlay()`
+```java
+private final MainApp app;
+private final GameManager gameManager;
+private final Scene scene;
+private final Canvas canvas;
+private final GraphicsContext gc;
 
-**Integration:**
-- Creates and integrates the `HUD` and `WinnerScreen`.
-- Calls `hud.update(gameManager)` to refresh live race information.
-- Calls `winnerScreen.showWinner(winner)` when the race finishes.
-- Adds the UI nodes returned by `getNode()` to the appropriate JavaFX layout.
-- Keeps game logic in `GameManager`; `RaceScene` handles display, input, and integration.
-- Uses `showWinnerOverlay()` to display the winner through `winnerScreen.showWinner(winner)`.
-  
-Controls:
-- **Player 1:** `W`, `A`, `S`, `D`
-- **Player 2:** `UP`, `DOWN`, `LEFT`, `RIGHT` (Arrow keys)
+private final Set<KeyCode> activeKeys;
 
-Both players' inputs are processed simultaneously in each frame using `activeKeys` (`Set<KeyCode>`). Vehicle graphics rotate according to `vehicle.getAngle()`.
+private final HUD hud;
+private final WinnerScreen winnerScreen;
+private final SoundEngine soundEngine;
+
+private AnimationTimer gameLoop;
+private long lastFrameTime;
+private boolean winnerDisplayed;
+```
+
+**Constructor**
+
+```java
+RaceScene(MainApp app, GameManager gameManager)
+```
+
+**Public Methods**
+
+- `Scene getScene()`
+- `void start()`
+- `void stop()`
+
+**Game Loop and Input Methods**
+
+- `private void setupControls()`
+- `private void setupGameLoop()`
+- `private void update(double dt)`
+- `private void render()`
+- `private void processPlayerOneInput(double dt)`
+- `private void processPlayerTwoInput(double dt)`
+
+**Main Rendering Methods**
+
+- `private WritableImage createStaticTrackSnapshot()`
+- `private void drawEnvironment(GraphicsContext targetGc)`
+- `private void drawCircuit(GraphicsContext targetGc)`
+- `private void drawGrandstands(GraphicsContext targetGc)`
+- `private void drawTrackObjects()`
+- `private void drawVehicles()`
+- `private void drawCountdownOverlay()`
+
+**Visual Effect Methods**
+
+- `private void spawnCollisionSparks(double cx, double cy, double intensity)`
+- `private void spawnTurboSparks(double cx, double cy)`
+- `private void spawnOilSplatter(double cx, double cy)`
+- `private void updateSkidMarks(double dt)`
+- `private void drawSkidMarks()`
+- `private void startVictoryCelebration()`
+- `private void updateVictoryCelebration(double dt)`
+- `private void drawVictoryCelebration()`
+
+**Navigation Methods**
+
+- `private void handleRestart()`
+- `private void handleBackToMenu()`
+
+**Nested Classes**
+
+- `SoundEngine`
+- `SoundEngine.ActiveSound`
+- `SkidMark`
+- `ConfettiParticle`
+- `Spark`
+- `Firework`
+
+The game loop uses an anonymous implementation of JavaFX `AnimationTimer` to update and render each frame.
+
+---
 
 #### HUD.java
-Displays live race information during gameplay.
 
-**Constructor:**
-- `HUD()`
+Displays live race information using JavaFX components.
 
-**Methods:**
+**Constructor**
+
+```java
+HUD()
+```
+
+**Public Methods**
+
 - `Node getNode()`
 - `void update(GameManager gameManager)`
 
-**Responsibilities:**
-- Displays both player names.
-- Displays current lap information.
-- Displays vehicle speeds.
-- Displays elapsed race time.
-- Displays countdown information when applicable.
-- Updates the displayed information using the provided `GameManager`.
-- Must not implement or modify race logic.
+**Displayed Information**
 
-Required import:
-- `javafx.scene.Node`
+- Player names and vehicle labels.
+- Completed laps and total laps.
+- Vehicle speed and progress indicators.
+- Estimated gear and engine RPM.
+- Nitro activation status.
+- Elapsed race time.
+- Countdown and race status.
+
+The HUD receives race information from `GameManager` without modifying gameplay state.
+
+---
 
 #### WinnerScreen.java
-Displays the winner information after the race finishes.
 
-**Constructor:**
-- `WinnerScreen(Runnable onRestart, Runnable onBackToMenu)`
+Displays race results and provides post-race navigation actions.
 
-**Methods:**
+**Constructor**
+
+```java
+WinnerScreen(Runnable onRestart, Runnable onBackToMenu)
+```
+
+**Public Methods**
+
 - `Node getNode()`
 - `void showWinner(Player winner)`
 
-**Responsibilities:**
-- Displays the winner's name and finish time.
-- Provides a Restart button.
-- Provides a Back to Menu button.
-- Executes `onRestart` when Restart is clicked.
-- Executes `onBackToMenu` when Back to Menu is clicked.
-- Must not directly manage `GameManager` or create application scenes.
+**Internal Methods**
 
-Required imports:
-- `javafx.scene.Node`
-- `model.Player`
+- `private void drawPodium(Player winner)`
+- `private void playPopInAnimation()`
+- `private void playVictoryFanfare()`
 
-`Runnable` is used to pass actions to WinnerScreen so that the buttons can trigger the appropriate application behavior without managing navigation themselves.
+Restart and Back to Menu actions are supplied through `Runnable` callbacks.
+
+---
+
+#### VehicleSkin.java
+
+**Type:** Package-Private Final Class
+
+Manages vehicle customization and sprite associations.
+
+**Main Attributes**
+
+```java
+private static final Map<Vehicle, String> SKINS = new WeakHashMap<>();
+```
+
+- `OPTIONS` — Available vehicle and livery selections.
+- `FILES` — Corresponding vehicle sprite filenames.
+
+**Methods**
+
+- `static Vehicle create(String selection)`
+- `static String file(Vehicle v, String fallback)`
+- `static String label(Vehicle v)`
+
+**Vehicle Selection Mapping**
+
+| Selection Index | Vehicle Class | Liveries |
+|---|---|---:|
+| 0–6 | `SportsCar` | 7 |
+| 7–11 | `Bike` | 5 |
+| 12–15 | `Truck` | 4 |
+| **Total** | | **16** |
+
+Vehicle customization preserves the original performance characteristics of each vehicle subclass.
+
+---
+
+#### RacingArt.java
+
+**Type:** Package-Private Final Class
+
+Provides shared graphical rendering and image management utilities.
+
+**Main Attribute**
+
+```java
+private static final Map<String, Image> IMAGES = new HashMap<>();
+```
+
+**Methods**
+
+- `static Image image(String file)`
+- `static ImagePattern texture(String name, double tile)`
+- `static void vehicle(GraphicsContext gc, String kind, Color team, boolean braking, Vehicle vehicle)`
+
+Images are cached to avoid repeated resource loading during rendering.
+
+---
+
+#### RacingAmbience.java
+
+**Type:** Package-Private Final Class
+
+Manages dynamic vehicle engine sounds, crowd ambience, and prerecorded racing commentary.
+
+**Main Methods**
+
+```java
+void update(
+    Vehicle first,
+    Vehicle second,
+    boolean throttle1,
+    boolean throttle2,
+    boolean started,
+    boolean finished
+)
+```
+
+- `void reset(Vehicle first, Vehicle second)`
+- `State snapshot()`
+- `int nextSample(State s)`
+
+**Nested Classes**
+
+- `State` — Immutable audio state snapshot.
+- `EngineVoice` — Individual engine sound generation and simulated gear changes.
+
+Audio processing uses a dedicated mixing thread managed by `RaceScene.SoundEngine`.
+
+---
 
 ## 5. Shared Design Decisions
 
-All team members must follow these decisions:
+### 5.1 Game Logic
 
-1. `Vehicle` encapsulates its own movement physics (`accelerate`, `brakeOrReverse`, `applyFriction`, `steerLeft`, `steerRight`, `update`) and delegates collision penalties polymorphically to subclasses.
-2. `Vehicle` `angle` is stored in degrees and converted to radians when updating `x` and `y`.
-3. `Collidable` defines the shared collision contract implemented by `TrackObject` and its subclasses (`Obstacle`, `Boost`, `OilSpill`).
-4. `Track` owns both the ordered `Checkpoint` list and the `TrackObject` list.
-5. `GameManager` owns the countdown, race timer, lap validation, collision orchestration, and winner determination.
-6. `RaceScene` runs the `AnimationTimer` loop, processes `WASD` + `Arrow` keys simultaneously, renders the `Canvas`, HUD, countdown/GO indicator, and winner overlay, and delegates game logic to `GameManager`.
-7. A lap counts only after checkpoints are passed in sequential order (`0 -> 1 -> 2 -> ...`).
-8. Boost lasts approximately 2.0 seconds, and OilSpill control loss lasts approximately 1.0 second; timers expire automatically inside `Vehicle.update(dt)`.
-9. Vehicles cannot move before the countdown finishes (`gameManager.isRaceStarted()`).
-10. Package isolation is strictly enforced: `model` never imports `javafx.*`.
-11. `HUD` is responsible only for displaying race information and receives updates from `RaceScene` through `update(GameManager gameManager)`.
-12. `WinnerScreen` is a UI component inside `RaceScene`, and receives the winner through `showWinner(Player winner)`.
-13. `RaceScene` integrates both `HUD` and `WinnerScreen`; neither component owns the game loop or race logic.
-14. Restart and Back to Menu actions are passed to `WinnerScreen` as `Runnable` callbacks.
+- `Vehicle` manages movement physics and temporary effect timers.
+- `Player` manages individual checkpoint progression and lap validation.
+- `Track` stores checkpoints, starting positions, finish-line information, and interactive objects.
+- `GameManager` coordinates the overall race state, collision physics, countdown, timer, and winner determination.
+- `RaceScene` manages graphical rendering, input processing, and gameplay presentation.
 
-## 6. Constants
+### 5.2 Movement and Collision Rules
 
-Use the following agreed values where applicable:
+- Vehicle angles are stored in degrees.
+- Movement calculations use radians through `Math.toRadians()`.
+- Frame delta time is measured in seconds.
+- Both players' inputs are processed during the same frame.
+- Driving controls remain disabled until the countdown finishes.
+- Track object collisions use circular distance calculations.
+- Vehicle-to-vehicle collisions use relative velocity and mass-based calculations.
+- Road boundaries are calculated using the racing circuit centerline.
+- Boost and oil spill effects cancel each other when activated.
 
-- `MAX_LAPS = 5`
-- `MIN_LAPS = 1`
-- `BOOST_DURATION = 2.0`
-- `OIL_SPILL_DURATION = 1.0`
-- `COUNTDOWN_SECONDS = 3.0`
+### 5.3 Checkpoint and Lap Rules
 
-Keep constants in the class responsible for the relevant behavior (`MenuScene` for lap options, `Track` when spawning `Boost` and `OilSpill` objects, `GameManager` for countdown). Do not create duplicate constants with conflicting values.
+- Each player maintains independent race progress.
+- The default track contains four ordered checkpoints.
+- All checkpoints must be passed before crossing the finish line.
 
-## 7. GitHub Collaboration Rules
+**Valid Lap Sequence**
 
-- Each member works only on their assigned files in `CLASS_RESPONSIBILITIES.md`.
-- Merge `model` package files first before integrating `view` package classes (`MenuScene` and `RaceScene`).
-- Keep NetBeans build outputs (`/build/`, `/dist/`, `/nbproject/private/`) ignored in `.gitignore`.
-- Use clear, descriptive commit messages (e.g., `Add Collidable interface and TrackObject hierarchy`).
-- Do not change shared method signatures or constructors without updating `CLASS_DIAGRAM.md` and `PROJECT_CONVENTIONS.md` together.
+`Checkpoint 0 → Checkpoint 1 → Checkpoint 2 → Checkpoint 3 → Finish Line`
 
-### Team Assignment
+- Completing a non-final lap resets the checkpoint index.
+- Completing the final lap records the player's finish time.
+- The first player to complete all required laps wins.
+- Restarting the race resets player progress and temporary effects.
 
-- **Member 1:** `Vehicle`, `SportsCar`, `Truck`, `Bike`
-- **Member 2:** `Collidable`, `TrackObject`, `Obstacle`, `Boost`, `OilSpill`
-- **Member 3:** `Track`, `Checkpoint`, `Player`
-- **Member 4:** `GameManager`
-- **Member 5:** `MainApp`, `MenuScene`, `HUD`, `WinnerScreen`
-- **Member 6:** `RaceScene`
+### 5.4 User Interface Integration
 
-### Coordination
+- `MainApp` manages scene transitions and application navigation.
+- `MenuScene` passes selected vehicles and lap count to `MainApp.startRace()`.
+- `RaceScene` creates and integrates `HUD` and `WinnerScreen`.
+- The HUD is refreshed through `hud.update(gameManager)`.
+- The winner is displayed through `winnerScreen.showWinner(gameManager.getWinner())`.
+- Restart and Back to Menu actions use `Runnable` callbacks.
+- `HUD` and `WinnerScreen` remain independent of the game loop.
 
-- Member 3 and Member 4 must coordinate on the integration between `Player` and `GameManager`, especially checkpoint progression, lap validation, and player race progress.
-- Member 4 and Member 6 must coordinate on the `GameManager` integration with `RaceScene`.
-- Member 5 and Member 6 must follow the shared API contracts for `HUD`, `WinnerScreen`, and `RaceScene` defined in Section 4.3.
-- Member 5 and Member 4 must coordinate on race startup, restart behavior, and returning to the menu.
-- Any proposed changes to shared APIs must be discussed and agreed upon before implementation.
+### 5.5 Graphics and Audio Integration
+
+- `VehicleSkin` manages vehicle customization and sprite associations.
+- `RacingArt` handles shared image loading, caching, and graphical rendering.
+- `RacingAmbience` generates dynamic racing audio.
+- `RaceScene` coordinates visual and audio effects with gameplay events.
+- Audio processing uses immutable race-state snapshots.
+- Graphical and audio effects preserve the underlying vehicle physics.
+
+---
+
+## 6. Constants & Configuration
+
+### 6.1 Game Management Constants
+
+| Constant | Value | Defined In |
+|---|---:|---|
+| `COUNTDOWN_SECONDS` | 3.0 | `GameManager` |
+| `ROAD_HALF_WIDTH` | 60.0 | `GameManager` |
+| `OBSTACLE_RADIUS` | 24.0 | `GameManager` |
+| `WALL_BOUNCE_SPEED_FACTOR` | 0.85 | `GameManager` |
+| `VEHICLE_HALF_SIZE` | 16.0 | `GameManager` |
+| `VEHICLE_COLLISION_RADIUS` | 17.0 | `GameManager` |
+| `COLLISION_RESTITUTION` | 0.65 | `GameManager` |
+| `VEHICLE_COLLISION_RADIUS` | 18.0 | `TrackObject` |
+| `MIN_CHECKPOINTS` | 4 | `Track` |
+| `MAX_CHECKPOINTS` | 6 | `Track` |
+| `MAX_PLAYERS` | 2 | `Track` |
+
+The two vehicle collision radius constants serve different purposes. `GameManager` uses its radius for vehicle-to-vehicle collisions, while `TrackObject` uses its radius for vehicle-to-object collisions.
+
+### 6.2 Default Gameplay Configuration
+
+| Property | Value |
+|---|---:|
+| Base Width | 1280 |
+| Base Height | 720 |
+| Minimum Selectable Laps | 1 |
+| Maximum Selectable Laps | 5 |
+| Default Laps | 3 |
+| Default Checkpoints | 4 |
+| Boost Duration | 2.0 seconds |
+| Oil Spill Duration | 1.0 second |
+| Boost Speed Multiplier | 1.4 |
+| Oil Spill Speed Multiplier | 0.55 |
+| Maximum Frame Delta Time | 0.05 seconds |
+| Vehicle Liveries | 16 |
+| Audio Sample Rate | 44100 Hz |
+
+Lap selection values are defined in `MenuScene`. Default track object durations are supplied during track creation inside `GameManager.createDefaultTrack()`.
+
+### 6.3 Vehicle Mass Configuration
+
+| Vehicle Class | Relative Mass |
+|---|---:|
+| `SportsCar` | 1.2 |
+| `Truck` | 2.2 |
+| `Bike` | 0.7 |
+
+Vehicle mass values are managed through `GameManager.getVehicleMass(Vehicle v)`.
+
+---
+
+## 7. Resource Management
+
+All graphical and audio resources are stored inside the following directory:
+
+```text
+src/view/assets/
+```
+
+### Graphical Resources
+
+- Vehicle sprites.
+- Asphalt textures.
+- Grass textures.
+- Concrete textures.
+- Main menu artwork.
+- Circuit preview images.
+
+### Audio Resources
+
+| Resource | Purpose |
+|---|---|
+| `menu_loop.wav` | Main menu background music. |
+| `ui_click.wav` | User interface button interaction sound. |
+| `crowd_loop.wav` | Stadium crowd ambience. |
+| `race_commentary.wav` | Prerecorded racing commentary. |
+
+Additional engine sounds, collision effects, countdown tones, and victory audio are generated programmatically.
+
+### Resource Rules
+
+- Use classpath-based resource loading.
+- Avoid hardcoded absolute resource paths.
+- Keep asset filenames consistent with their Java references.
+- Reuse cached images during graphical rendering.
+- Maintain the correct association between vehicle selections and sprite filenames.
+- Stop active race audio processing when leaving the race scene.
+
+---
+
+## 8. GitHub Collaboration Rules
+
+- Follow the class assignments documented in [CLASS_RESPONSIBILITIES.md](CLASS_RESPONSIBILITIES.md).
+- Coordinate modifications to shared classes before changing their implementation.
+- Preserve compatibility between the `model`, `view`, and `app` packages.
+- Resolve model dependencies before integrating graphical components.
+- Use clear and descriptive commit messages.
+- Test affected functionality before merging changes.
+- Update documentation whenever shared classes, constructors, methods, or relationships change.
+- Keep generated build files and local IDE configuration outside version control.
+
+### Ignored Directories
+
+```gitignore
+/build/
+/dist/
+/nbproject/private/
+```
+
+### Commit Message Examples
+
+```text
+Implement vehicle movement and steering mechanics
+Add track objects and collision detection
+Implement checkpoint progression and lap validation
+Update race management and collision physics
+Develop JavaFX application and user interface
+Implement race scene and real-time game loop
+Add vehicle customization and interactive garage
+Enhance stadium graphics and racing environment
+Integrate dynamic engine audio and race commentary
+Redesign HUD and winner screen
+Update project documentation and class diagrams
+```
+
+### Shared Component Coordination
+
+| Components | Integration Purpose |
+|---|---|
+| `Vehicle` & `TrackObject` | Collision detection and temporary effects. |
+| `Track` & `Player` | Checkpoint validation and lap progression. |
+| `Player` & `GameManager` | Race progress and winner determination. |
+| `GameManager` & `RaceScene` | Race simulation, collision events, and graphical feedback. |
+| `MainApp` & `MenuScene` | Application navigation and race initialization. |
+| `RaceScene` & `HUD` | Live race information updates. |
+| `RaceScene` & `WinnerScreen` | Winner presentation and race navigation. |
+| `VehicleSkin` & `RacingArt` | Vehicle customization and sprite rendering. |
+| `RaceScene` & `RacingAmbience` | Dynamic racing audio and sound integration. |
+
+---
+
+## 9. Documentation References
+
+| Document | Purpose |
+|---|---|
+| [README.md](README.md) | Project overview, features, controls, installation, and setup instructions. |
+| [CLASS_RESPONSIBILITIES.md](CLASS_RESPONSIBILITIES.md) | Class responsibilities, team assignments, and individual contributions. |
+| [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md) | UML class relationships, inheritance, associations, and dependencies. |
+| [PROJECT_CONVENTIONS.md](PROJECT_CONVENTIONS.md) | Coding standards, shared APIs, configuration, and integration rules. |
+
+---
+
+**Top-Down Racing Game | Programming II | Fall 2026**
