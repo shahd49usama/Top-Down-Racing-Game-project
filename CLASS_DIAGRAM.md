@@ -2,7 +2,7 @@
 
 This document illustrates the UML class structure, relationships, inheritance hierarchies, and dependencies of the Top-Down Racing Game.
 
-The project contains **20 top-level classes and 1 interface across 21 Java source files**, organized into three packages: `app`, `model`, and `view`.
+The project contains **20 top-level classes and 1 interface across 21 Java source files** in three packages, `app`, `model`, and `view`.
 
 The diagrams are divided into six sections to improve readability and highlight the relationships between different game systems.
 
@@ -31,6 +31,7 @@ classDiagram
 
     class Vehicle {
         <<abstract>>
+        -String name
         -double x
         -double y
         -double speed
@@ -77,7 +78,7 @@ classDiagram
 - `Vehicle` is an abstract parent class.
 - Each subclass initializes its performance attributes through `super(...)`.
 - All subclasses override the abstract `onCollision()` method.
-- The current obstacle collision implementation stops all three vehicle types.
+- `SportsCar` retains 35% of its current speed (65% reduction), `Truck` retains 60% (40% reduction), and `Bike` retains 20% (80% reduction).
 - Vehicle-to-vehicle collision calculations are handled separately by `GameManager`.
 
 | Vehicle | Maximum Speed | Acceleration | Handling | Relative Mass |
@@ -106,15 +107,23 @@ classDiagram
 
     class TrackObject {
         <<abstract>>
-        #double x
-        #double y
-        #double radius
-        #boolean active
+        -double x
+        -double y
+        -double radius
+        -boolean active
+        -Set~Vehicle~ contacts
+        +setActive(boolean active) void
+        ~beginsContact(Vehicle v) boolean
+        +update(double dt, Vehicle first, Vehicle second) void
         +isCollidingWith(Vehicle v) boolean
         +applyEffect(Vehicle v) void*
     }
 
     class Obstacle {
+        -double remaining
+        -nearby(Vehicle v) boolean
+        +update(double dt, Vehicle first, Vehicle second) void
+        +getRemaining() double
         +applyEffect(Vehicle v) void
     }
 
@@ -143,9 +152,11 @@ classDiagram
 
 | Class | Vehicle Interaction | Default Effect |
 |---|---|---|
-| `Obstacle` | `onCollision()` | Resolves overlap and stops the vehicle. |
+| `Obstacle` | `onCollision()` | Reduces current speed according to vehicle type and temporarily deactivates. |
 | `Boost` | `activateBoost()` | Raises the maximum speed limit by 40% for 2 seconds. |
-| `OilSpill` | `loseControl()` | Disables steering and causes sliding for 1 second. |
+| `OilSpill` | `loseControl()` | Locks steering for 1 second while the vehicle keeps its heading. |
+
+`beginsContact(Vehicle v)` applies each effect once per vehicle on entry. A barrier hit disables that barrier for both drivers. It returns after one second if the area is clear. While either vehicle is within 54 units of its center, the timer holds at a minimum of 0.35 seconds. Once the barrier returns, either driver can hit it again.
 
 The collision system demonstrates interface implementation, abstraction, inheritance, and runtime polymorphism through `applyEffect(Vehicle v)`.
 
@@ -172,6 +183,7 @@ classDiagram
         +checkCollisions(Player player) void
         +restartRace() void
         +getTotalLaps() int
+        +getElapsedTime() double
         +getWinner() Player
         -resolveVehicleCollision() void
         -constrainToTrackWalls(Vehicle vehicle) void
@@ -183,6 +195,7 @@ classDiagram
         -int currentLap
         -int nextCheckpointIndex
         -double finishTime
+        +getCurrentLap() int
         +Player(String name, Vehicle vehicle, int totalLaps)
         +getName() String
         +updateProgress(Track track, double raceTimeSeconds) boolean
@@ -304,6 +317,7 @@ classDiagram
 
     RaceScene --> MainApp : returns to menu
     RaceScene --> GameManager : advances
+    RaceScene ..> Obstacle : reads respawn timer
 
     RaceScene *-- HUD
     RaceScene *-- WinnerScreen
@@ -319,7 +333,7 @@ classDiagram
 - `RaceScene` owns the JavaFX `AnimationTimer` game loop.
 - Both players' keyboard inputs are processed during the same frame.
 - `GameManager` updates the race simulation.
-- `HUD` receives live race information through `update(GameManager gameManager)`.
+- `HUD.update(GameManager gameManager)` reads each driver’s current lap, vehicle label and speed, plus the shared race clock. The clock freezes at the finish.
 - `WinnerScreen` receives the winning player through `showWinner(Player winner)`.
 - Restart and Back to Menu actions are supplied through `Runnable` callbacks.
 
