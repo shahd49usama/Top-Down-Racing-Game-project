@@ -1,6 +1,6 @@
 # 🏎️ Top-Down Racing Game
 
-A local two-player racing game built with **Java and JavaFX**. Two drivers share one keyboard and compete on a closed night circuit.
+A local two-player racing game built with **Java and JavaFX**. Two drivers share one keyboard and compete on a closed night circuit called **Neon Night Circuit**.
 
 ## 📌 Project Overview
 
@@ -21,7 +21,7 @@ Each driver must pass four checkpoints in order and then cross the finish line. 
 ### 1. Vehicle Selection (`MenuScene` & `VehicleSkin`)
 
 - Each player has a separate garage panel with a vehicle preview and performance statistics.
-- The garage offers **16 liveries** across three vehicle classes. Each livery changes the appearance of its vehicle while retaining that class’s driving characteristics.
+- The garage offers **16 liveries** across three vehicle classes: 7 SportsCar, 5 Bike, and 4 Truck liveries. Each livery changes the appearance of its vehicle while retaining that class’s driving characteristics.
 - Players can select **1 to 5 laps**. The default is **3 laps**.
 - On a fresh menu, **Quick Race** pairs an Arctic Blue GT with a Red Race Truck.
 
@@ -34,7 +34,7 @@ Each driver must pass four checkpoints in order and then cross the finish line. 
 
 ### 3. Racing Track (`Track` & `Checkpoint`)
 
-- The default circuit has two starting positions, four ordered checkpoints, and a separate finish line.
+- The default circuit, **Neon Night Circuit**, measures **1280 × 720** and has two starting positions, four ordered checkpoints, and a separate finish line.
 - A valid lap follows **0 → 1 → 2 → 3 → Finish**. Each player tracks their own next checkpoint.
 - `Track` validates the layout against the rectangular play area. `GameManager` uses the circuit’s centerline to keep vehicles within the road boundaries.
 - Each time a vehicle crosses a road boundary, the game moves it back inside the permitted area and reduces its speed by 15%.
@@ -59,18 +59,18 @@ The abstract `TrackObject` class implements `Collidable` and provides a shared c
 
 | Object | Count on the default circuit | Effect |
 |---|---:|---|
-| `Obstacle` | 2 | Corrects any overlap and calls `onCollision()` to stop the vehicle. |
+| `Obstacle` | 2 | Calls `onCollision()` to stop the vehicle, then temporarily deactivates. Reactivates after its 1-second timer expires, provided neither vehicle is nearby. |
 | `Boost` | 3 | Gives an immediate speed increase and raises the speed limit to 140% of the base maximum for 2 seconds. |
 | `OilSpill` | 2 | Disables steering, causes sideways sliding, and lowers the speed limit to 55% of the base maximum for 1 second. |
 
-Boost and oil effects cancel each other. Repeated contact can refresh the active effect’s timer.
+Boost and oil effects cancel each other. `TrackObject.beginsContact(Vehicle)` tracks contact separately for each vehicle, so an effect is applied once per continuous contact rather than every frame. Leaving and re-entering an active object allows its effect to be applied again. Obstacles remain inactive while either vehicle is nearby, with at least 0.35 seconds remaining on the timer during proximity. Once reactivated, an obstacle can affect either player again, including on a later lap.
 
 ### 6. Race Management (`GameManager` & `Player`)
 
 - `GameManager` manages the countdown, elapsed race time, collisions, and winner selection.
 - `Player.updateProgress()` checks the next checkpoint and validates the finish-line crossing for each driver.
 - Completing a lap resets the checkpoint sequence for the next lap. Completing the final lap records the driver’s finish time and ends the race.
-- **Restart** keeps the selected vehicles and lap count, resets both players, and starts a new countdown. **Back to Menu** opens a fresh menu.
+- **Restart** keeps the selected vehicles and lap count, resets both players, reactivates track objects, clears their contact history, and starts a new countdown. **Back to Menu** opens a fresh menu.
 
 ### 7. User Interface (`HUD` & `WinnerScreen`)
 
@@ -223,6 +223,7 @@ The project was developed collaboratively by six team members, with responsibili
 | **Youssef Haitham ElHariry** | 2404052 | Game Logic Developer | Developed the central game manager, race simulation, circuit generation, countdown, race timer, collision physics, boundary constraints, and winner determination. |
 | **Maya Ayman Farouk** | 2404027 | JavaFX Application & UI Developer | Developed the original implementation of `MainApp`, `MenuScene`, `HUD`, and `WinnerScreen`, establishing application navigation, vehicle selection, and core user interface functionality. |
 | **Shahd Usama Kassem** | 2404004 | Game Developer, Graphics & Audio Developer | Built `RaceScene` from scratch, implementing the real-time game loop, dual-player keyboard controls, and circuit rendering. Led the game's visual redesign, including the main menu, HUD, and winner screen. Designed all 16 selectable vehicles (7 sports cars, 5 motorcycles, and 4 racing trucks) and developed an interactive customization garage. Integrated detailed stadium graphics, dynamic engine audio, racing commentary, and particle-based visual effects into the final gameplay experience. |
+
 For a detailed breakdown of individual responsibilities and assigned classes, see [Class Responsibilities](CLASS_RESPONSIBILITIES.md).
 
 ## 📅 Project Information
