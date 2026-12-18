@@ -195,30 +195,45 @@ public class GameManager {
         }
     }
 
-    public void update(double dt) {
-        if (dt <= 0.0 || raceFinished) {
-            return;
+   public void update(double dt) {
+
+    if (dt <= 0.0 || raceFinished) {
+        return;
+    }
+
+    if (!raceStarted) {
+        countdownRemaining -= dt;
+
+        if (countdownRemaining <= 0.0) {
+            countdownRemaining = 0.0;
+            raceStarted = true;
         }
 
-        if (!raceStarted) {
-            countdownRemaining -= dt;
-            if (countdownRemaining <= 0.0) {
-                countdownRemaining = 0.0;
-                raceStarted = true;
+        return;
+    }
+
+    elapsedTime += dt;
+
+    stepPlayer(playerOne, dt);
+
+    if (!raceFinished) {
+        stepPlayer(playerTwo, dt);
+    }
+
+    if (!raceFinished) {
+        resolveVehicleCollision();
+
+        for (TrackObject obj : track.getTrackObjects()) {
+            if (obj != null) {
+                obj.update(
+                    dt,
+                    playerOne.getVehicle(),
+                    playerTwo.getVehicle()
+                );
             }
-            return;
-        }
-
-        elapsedTime += dt;
-
-        stepPlayer(playerOne, dt);
-        if (!raceFinished) {
-            stepPlayer(playerTwo, dt);
-        }
-        if (!raceFinished) {
-            resolveVehicleCollision();
         }
     }
+}
 
     private void stepPlayer(Player player, double dt) {
         if (player == null || raceFinished) {
@@ -231,14 +246,6 @@ public class GameManager {
         }
 
         vehicle.update(dt);
-        if (!vehicle.hasControl()) {
-            double perpRad = Math.toRadians(vehicle.getAngle() + 90.0);
-            double slide = Math.sin(elapsedTime * 15.0) * 65.0 * dt;
-            vehicle.setPosition(
-                vehicle.getX() + Math.cos(perpRad) * slide,
-                vehicle.getY() + Math.sin(perpRad) * slide
-            );
-        }
         constrainToTrackWalls(vehicle);
 
         checkCollisions(player);
@@ -422,38 +429,49 @@ public class GameManager {
         }
     }
 
-    public void checkCollisions(Player player) {
-        if (player == null || player.getVehicle() == null) {
-            return;
-        }
+  public void checkCollisions(Player player) {
+    if (player == null || player.getVehicle() == null) {
+        return;
+    }
 
-        Vehicle vehicle = player.getVehicle();
-        List<TrackObject> objects = track.getTrackObjects();
-        if (objects == null) {
-            return;
-        }
+    Vehicle vehicle = player.getVehicle();
+    List<TrackObject> objects = track.getTrackObjects();
 
-        for (TrackObject obj : objects) {
-            if (obj != null && obj.isActive() && obj.isCollidingWith(vehicle)) {
-                boolean wasBoosted = vehicle.isBoosted();
-                boolean hadControl = vehicle.hasControl();
+    if (objects == null) {
+        return;
+    }
 
+    for (TrackObject obj : objects) {
+        if (obj != null && obj.beginsContact(vehicle)) {
+
+            boolean wasBoosted = vehicle.isBoosted();
+            boolean hadControl = vehicle.hasControl();
+
+                double impact = Math.abs(vehicle.getSpeed());
                 obj.applyEffect(vehicle);
 
-                if (!wasBoosted && vehicle.isBoosted()) {
-                    boostTriggered = true;
-                    lastBoostX = vehicle.getX();
-                    lastBoostY = vehicle.getY();
+                if (!obj.isActive()) {
+                    impact = Math.max(70.0, impact);
+                    if (impact > lastCollisionIntensity) {
+                        lastCollisionIntensity = impact;
+                        lastCollisionX = obj.getX();
+                        lastCollisionY = obj.getY();
+                    }
                 }
-                if (hadControl && !vehicle.hasControl()) {
-                    oilSkidTriggered = true;
-                    lastSkidX = vehicle.getX();
-                    lastSkidY = vehicle.getY();
-                }
+            if (!wasBoosted && vehicle.isBoosted()) {
+                boostTriggered = true;
+                lastBoostX = vehicle.getX();
+                lastBoostY = vehicle.getY();
+            }
+
+            if (hadControl && !vehicle.hasControl()) {
+                oilSkidTriggered = true;
+                lastSkidX = vehicle.getX();
+                lastSkidY = vehicle.getY();
             }
         }
     }
-
+}
     public void checkProgress(Player player) {
         if (player == null || raceFinished) {
             return;

@@ -15,8 +15,8 @@ public class Boost extends TrackObject {
 
     @Override
     public void applyEffect(Vehicle v) {
-        if (!active || v == null) {
-            return;
+    if (!isActive() || v == null) {
+    return;
         }
         v.activateBoost(boostDuration);
     }

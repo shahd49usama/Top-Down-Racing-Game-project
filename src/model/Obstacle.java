@@ -8,8 +8,10 @@ package model;
  *
  * @author DELL
  */
-public class Obstacle extends TrackObject {
 
+
+public class Obstacle extends TrackObject {
+    private double remaining;
 
     public Obstacle(double x, double y, double radius) {
         super(x, y, radius);
@@ -17,31 +19,28 @@ public class Obstacle extends TrackObject {
 
     @Override
     public void applyEffect(Vehicle v) {
-        if (!isActive() || v == null) {
-            return;
-        }
-
-        double dx = v.getX() - x;
-        double dy = v.getY() - y;
-        double distance = Math.hypot(dx, dy);
-        double minDistance = radius + VEHICLE_COLLISION_RADIUS;
-
-        if (distance < minDistance) {
-            if (v.getSpeed() == 0.0 && distance > 0.0) {
-                v.setPosition(x + dx / distance * minDistance, y + dy / distance * minDistance);
-            } else {
-                // Back up along the incoming path so holding the throttle cannot push the vehicle sideways.
-                double angle = Math.toRadians(v.getAngle());
-                double direction = Math.copySign(1.0, v.getSpeed());
-                double ux = Math.cos(angle) * direction;
-                double uy = Math.sin(angle) * direction;
-                double along = dx * ux + dy * uy;
-                double across = dx * uy - dy * ux;
-                double entry = -Math.sqrt(Math.max(0.0, minDistance * minDistance - across * across));
-                double rewind = along - entry;
-                v.setPosition(v.getX() - ux * rewind, v.getY() - uy * rewind);
-            }
-        }
+        if (!isActive() || v == null) return;
         v.onCollision();
+        setActive(false);
+        remaining = 1.0;
+    }
+
+    private boolean nearby(Vehicle v) {
+        return v != null && Math.hypot(v.getX() - getX(), v.getY() - getY())
+                < getRadius() + 30.0;
+    }
+
+    @Override
+    public void update(double dt, Vehicle first, Vehicle second) {
+        if (isActive()) return;
+        remaining = Math.max(0, remaining - dt);
+        if (nearby(first) || nearby(second)) {
+            remaining = Math.max(remaining, 0.35);
+        }
+        if (remaining == 0) setActive(true);
+    }
+
+    public double getRemaining() {
+        return isActive() ? 0 : remaining;
     }
 }

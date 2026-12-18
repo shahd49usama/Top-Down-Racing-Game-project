@@ -50,7 +50,7 @@ public class HUD {
 
         playerOneName = new Label("PLAYER 1");
         playerOneVehicle = new Label("SportsCar");
-        playerOneLap = new Label("0 / 3");
+        playerOneLap = new Label("1 / 3");
         playerOneSpeed = new Label("0");
         playerOneSpeedBar = createSpeedBar("#62b7ff");
 
@@ -66,7 +66,7 @@ public class HUD {
 
         playerTwoName = new Label("PLAYER 2");
         playerTwoVehicle = new Label("Truck");
-        playerTwoLap = new Label("0 / 3");
+        playerTwoLap = new Label("1 / 3");
         playerTwoSpeed = new Label("0");
         playerTwoSpeedBar = createSpeedBar("#ff626b");
 
@@ -126,13 +126,14 @@ public class HUD {
             : new HBox(6, vehicleLabel, topSpacer, nameLabel);
         headerRow.setAlignment(Pos.CENTER_LEFT);
 
-        Label lapTitle = new Label("LAPS");
-        lapTitle.setStyle(
+            Label lapTitle = new Label("LAP");    
+            lapTitle.setStyle(
             "-fx-text-fill: #90a4ae;" +
             "-fx-font-size: 10px;" +
             "-fx-font-weight: bold;" +
             "-fx-letter-spacing: 1px;"
         );
+            
 
         lapValueLabel.setStyle(
             "-fx-text-fill: white;" +
@@ -366,14 +367,11 @@ public class HUD {
         }
 
         Vehicle v = player.getVehicle();
-        int completedLaps = player.isFinished()
-                ? totalLaps
-                : Math.max(0, player.getCurrentLap() - 1);
+       
 
         nameLabel.setText(player.getName().toUpperCase());
         vehicleLabel.setText(VehicleSkin.label(v));
-        lapLabel.setText(completedLaps + " / " + totalLaps);
-
+        lapLabel.setText(player.getCurrentLap() + " / " + totalLaps);
         double absSpeed = Math.abs(v.getSpeed());
         double ratio = (v.getMaxSpeed() > 0) ? Math.min(1.0, absSpeed / v.getMaxSpeed()) : 0.0;
         speedBar.setProgress(ratio);

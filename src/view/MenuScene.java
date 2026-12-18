@@ -103,7 +103,11 @@ public class MenuScene {
         page.getChildren().add(header("MAIN MENU", label("LOCAL MULTIPLAYER   /   01 CIRCUIT", 12, MUTED, true)));
         HBox content = new HBox(32); content.setPadding(new Insets(31,38,20,38));
         VBox copy = new VBox(16); copy.setPrefWidth(445); copy.setMinWidth(445); copy.setAlignment(Pos.CENTER_LEFT);
-        Label kicker = label("02 DRIVERS   /   15 LIVERIES   /   01 ARENA", 12, BLUE, true);
+        Label kicker = label(
+        "02 DRIVERS   /   " + VehicleSkin.OPTIONS.length
+        + " LIVERIES   /   01 ARENA",
+        12, BLUE, true
+        ); 
         Label title = headline("TOP-DOWN\nRACING", 70); title.setLineSpacing(-10);
         Label edition = label("C H A M P I O N S H I P   E D I T I O N", 14, "#e3aa68", true);
         Label desc = label("Choose your machine. Own the circuit.\nTwo drivers. One finish line.", 17, MUTED, false);
@@ -116,7 +120,7 @@ public class MenuScene {
         ImageView photo = new ImageView(circuit); photo.setFitWidth(725); photo.setFitHeight(435); photo.setPreserveRatio(false);
         StackPane heroImage = new StackPane(photo);
         heroImage.setPrefSize(725,435);
-        VBox badge = new VBox(5, label("FEATURED ARENA", 11, MUTED, true), label("Split-Curve Night Circuit", 24, WHITE, true), label("Realistic stadium lighting, cheering crowd, race-ready track design.", 12, "#dce6f2", false));
+        VBox badge = new VBox(5, label("FEATURED ARENA", 11, MUTED, true), label("Neon Night Circuit", 24, WHITE, true), label("Realistic stadium lighting, cheering crowd, race-ready track design.", 12, "#dce6f2", false));
         badge.setPadding(new Insets(12,15,12,15));
         badge.setMaxWidth(330);
         badge.setStyle("-fx-background-color: rgba(6,10,17,.75); -fx-background-radius: 8; -fx-border-color: rgba(255,255,255,.12); -fx-border-radius: 8;");

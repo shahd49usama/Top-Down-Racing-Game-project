@@ -167,11 +167,26 @@ public abstract class Vehicle {
     }
 
     public void setPosition(double x, double y) {
-        this.x = x;
-        this.y = y;
+    if (!Double.isFinite(x) || !Double.isFinite(y)) {
+        throw new IllegalArgumentException(
+            "Position coordinates must be finite numbers."
+        );
     }
 
-    public void setSpeed(double speed) {
-        this.speed = speed;
+    this.x = x;
+    this.y = y;
+}
+
+   public void setSpeed(double speed) {
+    if (!Double.isFinite(speed)) {
+        throw new IllegalArgumentException(
+            "Speed must be a finite number."
+        );
     }
+
+    this.speed = Math.max(
+        -maxSpeed * 0.5,
+        Math.min(speed, maxSpeed * 1.4)
+    );
+}
 }

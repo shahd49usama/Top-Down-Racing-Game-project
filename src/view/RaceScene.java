@@ -1130,10 +1130,9 @@ public class RaceScene {
         }
 
         for (TrackObject obj : track.getTrackObjects()) {
-            if (obj == null || !obj.isActive()) {
+                       if (obj == null || (!obj.isActive() && !(obj instanceof Obstacle))) {
                 continue;
             }
-
             double x = obj.getX();
             double y = obj.getY();
             double r = obj.getRadius();
@@ -1164,34 +1163,39 @@ public class RaceScene {
                 gc.setFill(Color.web("#8fd6ff", 0.25));
                 gc.fillRoundRect(-r + 4, -r * 0.54, (r - 1) * 2, r * 1.08, 8, 8);
                 gc.restore();
-            } else if (obj instanceof Obstacle) {
+                } else if (obj instanceof Obstacle barrier) {
+                double t = barrier.getRemaining();
+                double fade = Math.max(0, (t - 0.75) / 0.25);
+                double alpha = Math.max(fade, 1 - t / 0.35);
+                if (alpha <= 0) continue;
+
+                double spread = t > 0.75 ? 1 - fade : 0;
+                double w = r * 2.8;
+                var img = RacingArt.image("barrier");
+                double half = img.getWidth() / 2;
+
                 gc.save();
                 gc.translate(x, y);
-                gc.rotate(angle + 90.0);
+                gc.rotate(angle - 90);
+                gc.setGlobalAlpha(alpha);
+                gc.setFill(Color.rgb(0, 0, 0, 0.50));
+                gc.fillRoundRect(-w/2 + 3, -w/7 + 5, w, w/3, 8, 8);
 
-                double halfW = r;
-                gc.setFill(Color.rgb(0, 0, 0, 0.22));
-                gc.fillOval(-halfW - 6.0, -11.0, (halfW + 6.0) * 2.0, 22.0);
-                gc.setFill(new LinearGradient(0, -9, 0, 9, false, CycleMethod.NO_CYCLE,
-                        new Stop(0, Color.web("#ff9b8f")),
-                        new Stop(0.5, Color.web("#e44738")),
-                        new Stop(1, Color.web("#a51612"))));
-                gc.fillRoundRect(-halfW, -7.0, halfW * 2.0, 14.0, 6.0, 6.0);
-                gc.setStroke(Color.web("#ffd7d1", 0.55));
-                gc.setLineWidth(1.2);
-                gc.strokeRoundRect(-halfW, -7.0, halfW * 2.0, 14.0, 6.0, 6.0);
+                for (int side = -1; side <= 1; side += 2) {
+                    gc.save();
+                    gc.translate(side * (w/4 + spread * 18), -spread * 9);
+                    gc.rotate(side * spread * 45);
+                    gc.drawImage(img, side < 0 ? 0 : half, 0, half, img.getHeight(),
+                            -w/4, -w/4, w/2, w/2);
 
-                gc.setFill(Color.web("#eef2f7"));
-                for (double sx = -halfW + 4.0; sx <= halfW - 18.0; sx += 18.0) {
-                    gc.fillPolygon(
-                            new double[]{sx, sx + 10.0, sx + 18.0, sx + 8.0},
-                            new double[]{7.0, 7.0, -7.0, -7.0},
-                            4
-                    );
+                    double glow = 0.5 + 0.5 * Math.sin(gameManager.getElapsedTime() * 8);
+                    double lx = side * w * 0.114;
+                    gc.setFill(Color.rgb(255, 128, 0, 0.35 * glow));
+                    gc.fillOval(lx - 7, -12, 14, 14);
+                    gc.setFill(Color.rgb(255, 244, 129, glow));
+                    gc.fillOval(lx - 2.5, -7.5, 5, 5);
+                    gc.restore();
                 }
-                gc.setFill(Color.web("#1b232c"));
-                gc.fillRoundRect(-halfW - 6.0, -4.5, 6.5, 9.0, 3, 3);
-                gc.fillRoundRect(halfW - 0.5, -4.5, 6.5, 9.0, 3, 3);
                 gc.restore();
             } else if (obj instanceof OilSpill) {
                 gc.save();
@@ -1266,14 +1270,9 @@ public class RaceScene {
         double x = v.getX();
         double y = v.getY();
 
-        double renderAngle = v.getAngle();
-        if (!v.hasControl()) {
-            renderAngle += Math.sin(gameManager.getElapsedTime() * 20.0) * 42.0;
-        }
-
         gc.save();
         gc.translate(x, y);
-        gc.rotate(renderAngle);
+        gc.rotate(v.getAngle());
 
         RadialGradient underglow = new RadialGradient(
                 0, 0, 0, 0, 34, false, CycleMethod.NO_CYCLE,

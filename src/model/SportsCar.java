@@ -14,8 +14,8 @@ public class SportsCar extends Vehicle {
         super("SportsCar", 340.0, 275.0, 165.0);
     }
 
-    @Override
-    public void onCollision() {
-        setSpeed(0.0);
-    }
+@Override
+public void onCollision() {
+    setSpeed(getSpeed() * 0.35);
+}
 }
